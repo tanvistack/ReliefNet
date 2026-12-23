@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ReliefNet | Tactical Coordination{% endblock %}</title>
+
+  <!-- Global Application Styles -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <!-- Page-Specific Head Additions -->
+  {% block extra_head %}{% endblock %}
+
+  <style>
+    /* Flash Alert System within the Dark Tactical Palette */
+    .flash-container {
+      position: relative;
+      z-index: 10;
+      max-width: 1100px;
+      margin: 16px auto 0 auto;
+      padding: 0 24px;
+    }
+
+    .alert-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Soft Cyan Information / Notice */
+    .alert-info {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+      background: rgba(12, 19, 34, 0.95);
+    }
+
+    /* Amethyst / Slate Alert for System Warnings and Errors */
+    .alert-warning,
+    .alert-error {
+      border-color: rgba(129, 140, 248, 0.5);
+      color: #e0e7ff;
+      background: rgba(20, 25, 48, 0.95);
+    }
+
+    .alert-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .alert-close:hover {
+      color: #ffffff;
+    }
+    
+.action-deck {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+}
+
+.action-deck .btn-main,
+.action-deck .btn-secondary {
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    color: #a0aec0;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.action-deck .btn-main:hover,
+.action-deck .btn-secondary:hover {
+    color: #ffffff;
+}
+
+
+    /* Active Link State in Header */
+    .nav-links a.active {
+      color: #ffffff;
+      font-weight: 600;
+      border-bottom: 2px solid var(--accent-main);
+      padding-bottom: 4px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tactical Radar and Grid Background (Fixed) -->
+  <div class="tactical-background">
+    <div class="radar-rings">
+      <div class="compass-rose"></div>
+      <div class="radar-sweep"></div>
+    </div>
+  </div>
+
+  <!-- Tactical Boundary Markers -->
+  <div class="tactical-marker marker-top-left">SYS_NODE: RELIEFNET-CORE</div>
+  <div class="tactical-marker marker-mid-right">NET_FREQ: 433.92 MHz</div>
+  <div class="tactical-marker marker-bottom-left">GRID_REF: 30.3165° N, 78.0322° E</div>
+
+  <!-- Master Fixed Header -->
+  <header>
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <div class="brand-badge">
+          <div class="brand-beacon-ring"></div>
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <span class="brand-text">Relief<span class="brand-accent">Net</span></span>
+      </a>
+
+      <!-- Global Navigation -->
+      <ul class="nav-links">
+
+          
+<div class="action-deck">
+    <a href="{{ url_for('emergency_reports') }}"
+       class="btn-main">
+        Emergency Reports
+    </a>
+<a href="{{ url_for('medical_assignment') }}">
+    Medical Assignment
+</a>
+    <a href="{{ url_for('resource_report') }}"
+       class="btn-secondary">
+        Resource Report
+    </a>
+
+    
+</div>
+
+      <!-- Action / Authentication Cluster -->
+      <div class="auth-buttons">
+        {% block auth_buttons %}
+          {% if current_user and current_user.is_authenticated %}
+            <a href="{{ url_for('logout') }}" class="btn-login">Log Out</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn-login">Log In</a>
+            <a href="{{ url_for('signup') }}" class="btn-signup">Sign Up</a>
+          {% endif %}
+        {% endblock %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Flash Message Receiver -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for category, message in messages %}
+          <div class="alert-banner alert-{{ category if category in ['info', 'warning', 'error'] else 'info' }}">
+            <span>{{ message }}</span>
+            <button class="alert-close" onclick="this.parentElement.remove();">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <!-- Child Template Slot -->
+  {% block content %}{% endblock %}
+
+  <!-- Global Footer -->
+  {% block footer %}
+  <footer>
+    <div class="container">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <h4>ReliefNet Operations</h4>
+          <p>Rapid emergency logistics, real-time inventory management, and tactical routing for critical response zones.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <div class="footer-group">
+            <a href="{{ url_for('index') }}" class="footer-link">Home System</a>
+            <a href="{{ url_for('allocations') }}" class="footer-link">Allocation Logs</a>
+            <a href="{{ url_for('analytics') }}" class="footer-link">Performance Metrics</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Protocols</h4>
+          <div class="footer-group">
+            <a href="#" class="footer-link">Triage Standards</a>
+            <a href="#" class="footer-link">API Access</a>
+            <a href="#" class="footer-link">Telemetry Guide</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>System Node</h4>
+          <p>Cluster: North-Sector 01</p>
+          <p>Status: Synchronized</p>
+          <p>Engine: Python / Flask Core</p>
+        </div>
+      </div>
+
+      <div class="footer-logo-banner">
+        <span>ReliefNet</span>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 ReliefNet. Tactical Emergency Coordination System.</div>
+        <div>Encryption: AES-256 GCM // Operational Mode: Live</div>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+
+  <!-- Page-Specific Script Slot -->
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>
