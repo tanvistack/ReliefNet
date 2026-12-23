@@ -1,0 +1,438 @@
+
+{% extends "base.html" %}
+
+{% block title %}Resource Allocations | ReliefNet{% endblock %}
+
+{% block content %}
+
+<style>
+
+/* Main Container */
+.allocation-container {
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 20px;
+    color: #e8f1ff;
+}
+
+/* Header */
+.allocation-header {
+    margin-bottom: 25px;
+}
+
+.allocation-header h1 {
+    font-size: 30px;
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+.allocation-header p {
+    color: #9aabc1;
+}
+
+.back-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #35c9f5;
+    text-decoration: none;
+}
+
+.back-link:hover {
+    text-decoration: underline;
+}
+
+/* Summary Cards */
+.allocation-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.summary-card {
+    background: #101e32;
+    border: 1px solid #263b56;
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.summary-card p {
+    color: #9aabc1;
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+.summary-card h2 {
+    color: #35c9f5;
+    font-size: 27px;
+}
+
+/* Allocation Panel */
+.allocation-panel {
+    background: #0d1728;
+    border: 1px solid #263b56;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.panel-heading h2 {
+    color: #ffffff;
+    font-size: 21px;
+}
+
+.record-count {
+    color: #35c9f5;
+    font-size: 14px;
+}
+
+/* Table */
+.table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 8px;
+}
+
+.allocation-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 1050px;
+}
+
+.allocation-table th {
+    background: #172943;
+    color: #45d0f5;
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.allocation-table td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #263b56;
+    color: #d5e0ef;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.allocation-table tbody tr:hover {
+    background: #14243a;
+}
+
+/* Urgency Labels */
+.urgency-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.urgency-critical {
+    background: #51252b;
+    color: #ff8585;
+}
+
+.urgency-high {
+    background: #50351d;
+    color: #ffc66d;
+}
+
+.urgency-medium {
+    background: #183b50;
+    color: #64cfff;
+}
+
+.urgency-low {
+    background: #173c38;
+    color: #42e6b2;
+}
+
+.urgency-default {
+    background: #263449;
+    color: #d5e0ef;
+}
+
+/* Status */
+.status-badge {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    background: #173c38;
+    color: #42e6b2;
+}
+
+/* Empty State */
+.empty-message {
+    text-align: center;
+    padding: 55px 20px;
+    color: #9aabc1;
+}
+
+.empty-message h3 {
+    color: #ffffff;
+    margin-bottom: 10px;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+
+    .allocation-container {
+        padding: 12px;
+    }
+
+    .allocation-header h1 {
+        font-size: 24px;
+    }
+
+    .allocation-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .allocation-panel {
+        padding: 14px;
+    }
+}
+
+</style>
+
+
+<div class="allocation-container">
+
+    <!-- PAGE HEADER -->
+
+    <div class="allocation-header">
+
+        <h1>Resource Allocations</h1>
+
+        <p>
+            Monitor and track resources assigned to emergency requests.
+        </p>
+
+        <a class="back-link"
+           href="{{ url_for('resource_dashboard') }}">
+
+            ← Back to Resource Dashboard
+
+        </a>
+
+    </div>
+
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="allocation-summary">
+
+        <div class="summary-card">
+
+            <p>Total Allocations</p>
+
+            <h2>{{ allocations|length }}</h2>
+
+        </div>
+
+
+        <div class="summary-card">
+
+            <p>Allocated Quantity</p>
+
+            <h2>
+                {{ allocations|sum(attribute='quantity') }}
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- ALLOCATION RECORDS -->
+
+    <div class="allocation-panel">
+
+        <div class="panel-heading">
+
+            <h2>Allocation Records</h2>
+
+            <span class="record-count">
+                {{ allocations|length }} Records
+            </span>
+
+        </div>
+
+
+        {% if allocations %}
+
+        <div class="table-wrapper">
+
+            <table class="allocation-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Allocation Reference</th>
+                        <th>Emergency Request</th>
+                        <th>Emergency Type</th>
+                        <th>Emergency Location</th>
+                        <th>Resource Name</th>
+                        <th>Allocated Quantity</th>
+                        <th>Stock Location</th>
+                        <th>Urgency Level</th>
+                        <th>Allocation Status</th>
+                        <th>Allocation Date</th>
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in allocations %}
+
+                    {% set urgency = (item.urgency_level or '')|upper %}
+
+                    {% if urgency == 'P-1' %}
+                        {% set urgency_label = 'Critical' %}
+                        {% set urgency_class = 'urgency-critical' %}
+
+                    {% elif urgency == 'P-2' %}
+                        {% set urgency_label = 'High' %}
+                        {% set urgency_class = 'urgency-high' %}
+
+                    {% elif urgency == 'P-3' %}
+                        {% set urgency_label = 'Medium' %}
+                        {% set urgency_class = 'urgency-medium' %}
+
+                    {% elif urgency == 'P-4' %}
+                        {% set urgency_label = 'Low' %}
+                        {% set urgency_class = 'urgency-low' %}
+
+                    {% else %}
+                        {% set urgency_label = item.urgency_level or 'Not Specified' %}
+                        {% set urgency_class = 'urgency-default' %}
+                    {% endif %}
+
+
+                    <tr>
+
+                        <!-- Allocation Reference -->
+
+                        <td>
+                            {{ item.allocation_id or item.id }}
+                        </td>
+
+
+                        <!-- Emergency Request -->
+
+                        <td>
+                            {{ item.incident_id or 'N/A' }}
+                        </td>
+
+
+                        <!-- Emergency Type -->
+
+                        <td>
+                            {{ item.emergency_type or 'N/A' }}
+                        </td>
+
+
+                        <!-- Emergency Location -->
+
+                        <td>
+                            {{ item.emergency_location or 'N/A' }}
+                        </td>
+
+
+                        <!-- Resource Name -->
+
+                        <td>
+                            {{ item.resource_name or 'N/A' }}
+                        </td>
+
+
+                        <!-- Allocated Quantity -->
+
+                        <td>
+                            {{ item.quantity or 0 }}
+                            {{ item.assigned_unit or '' }}
+                        </td>
+
+
+                        <!-- Stock Location -->
+
+                        <td>
+                            {{ item.stock_location or 'N/A' }}
+                        </td>
+
+
+                        <!-- Urgency Level -->
+
+                        <td>
+
+                            <span class="urgency-badge {{ urgency_class }}">
+                                {{ urgency_label }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Allocation Status -->
+
+                        <td>
+
+                            <span class="status-badge">
+                                {{ item.status or 'Pending' }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Allocation Date -->
+
+                        <td>
+                            {{ item.allocation_date or 'N/A' }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- NO RECORDS -->
+
+        <div class="empty-message">
+
+            <h3>No Allocations Found</h3>
+
+            <p>
+                No resources have been allocated yet.
+                Allocation records will appear here after
+                resources are assigned to emergency requests.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}
