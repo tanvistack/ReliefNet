@@ -108,8 +108,6 @@ The main goal of ReliefNet is to improve emergency resource coordination by prov
 
 **Tanvi**
 
----
-
 ## 📄 Project Information
 
 - Project Name: RELIEFNET
@@ -123,6 +121,5 @@ The main goal of ReliefNet is to improve emergency resource coordination by prov
 
 This project is developed for academic and educational purposes.
 
----
 
 **RELIEFNET — Intelligent Emergency Resource Coordination System**
