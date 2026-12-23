@@ -1,0 +1,558 @@
+{% extends "base.html" %}
+
+{% block title %}Log Incident Report | ReliefNet{% endblock %}
+
+{% block extra_head %}
+<style>
+  .report-workspace {
+    padding: 32px 0 64px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Header Section */
+  .report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .report-title h1 {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .status-beacon-alert {
+    width: 10px;
+    height: 10px;
+    background-color: var(--accent-main);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-main);
+    animation: alert-pulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  @keyframes alert-pulse {
+    0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.75); }
+    70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
+  }
+
+  .report-title p {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+  }
+
+  .protocol-badge {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.8rem;
+    color: var(--accent-light);
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 6px 12px;
+    border-radius: 6px;
+  }
+
+  /* Grid Layout: Intake Form vs Tactical Field Directives */
+  .report-grid {
+    display: grid;
+    grid-template-columns: 2fr 1.1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .form-panel,
+  .directives-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-panel::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-main), var(--accent-violet));
+  }
+
+  .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-muted);
+  }
+
+  .panel-heading h2 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.2px;
+  }
+
+  .panel-sub {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.74rem;
+    color: var(--accent-main);
+  }
+
+  /* Form Elements */
+  .intake-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .form-group-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .form-control {
+    width: 100%;
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .form-control:focus {
+    border-color: var(--accent-main);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  }
+
+  .form-control::placeholder {
+    color: var(--text-dim);
+  }
+
+  textarea.form-control {
+    resize: vertical;
+    min-height: 110px;
+    line-height: 1.5;
+  }
+
+  select.form-control {
+    cursor: pointer;
+  }
+
+  /* Severity / Urgency Radios */
+  .priority-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .priority-option {
+    position: relative;
+  }
+
+  .priority-option input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .priority-label {
+    display: block;
+    text-align: center;
+    padding: 10px 8px;
+    border-radius: 6px;
+    background: #090e1a;
+    border: 1px solid var(--border-muted);
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .priority-option input[type="radio"]:checked + .priority-label {
+    background: rgba(56, 189, 248, 0.12);
+    border-color: var(--accent-main);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.2);
+  }
+
+  /* Form Actions */
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-muted);
+  }
+
+  .btn-submit-report {
+    background-color: var(--accent-main);
+    border: 1px solid var(--accent-main);
+    color: #082f49;
+    padding: 11px 22px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-submit-report:hover {
+    background-color: var(--accent-hover);
+    border-color: var(--accent-hover);
+  }
+
+  .btn-reset {
+    background-color: #141f33;
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 11px 18px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .btn-reset:hover {
+    background-color: #1e2b45;
+    border-color: #475569;
+  }
+
+  /* Directives & Guidelines Panel */
+  .directive-block {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .directive-card {
+    background: #090e1a;
+    border: 1px solid var(--border-muted);
+    border-left: 3px solid var(--accent-violet);
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .directive-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 6px;
+  }
+
+  .directive-text {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .penalty-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.8rem;
+    margin-top: 8px;
+  }
+
+  .penalty-table th {
+    text-align: left;
+    padding: 6px 8px;
+    color: var(--text-dim);
+    font-weight: 600;
+    border-bottom: 1px solid var(--border-muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+  }
+
+  .penalty-table td {
+    padding: 8px;
+    border-bottom: 1px solid var(--border-muted);
+    color: var(--text-main);
+  }
+
+  .penalty-table td:last-child {
+    font-family: ui-monospace, monospace;
+    color: var(--accent-light);
+  }
+
+  @media (max-width: 900px) {
+    .report-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="report-workspace">
+  <div class="container">
+
+    <!-- Header Strip -->
+    <div class="report-header">
+      <div class="report-title">
+        <h1>
+          <span class="status-beacon-alert"></span>
+          Emergency Incident Intake Form
+        </h1>
+        <p>Direct intake for active disaster zones, infrastructure failures, and emergency deficits.</p>
+      </div>
+
+      <div class="protocol-badge">
+        DISPATCH_INTAKE // PROTOCOL: RELIEF-2026
+      </div>
+    </div>
+
+    <!-- Main Workspace Split -->
+    <div class="report-grid">
+
+      <!-- Form Panel -->
+      <section class="form-panel">
+        <div class="panel-heading">
+          <h2>Incident & Triage Declaration</h2>
+          <span class="panel-sub">ZONE_LOGGING</span>
+        </div>
+
+        <form class="intake-form" action="/report/submit" method="POST">
+          
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="sectorSelect">Affected Emergency Location</label>
+             
+<select id="sectorSelect" name="sector" class="form-control" required>
+
+    <option value="" disabled selected>
+        Select an affected emergency location
+    </option>
+
+    {% for location in affected_locations %}
+
+        <option value="{{ location['location'] }}">
+            {{ location['location'] }}
+        </option>
+
+    {% endfor %}
+
+    {% if not affected_locations %}
+        <option value="" disabled>
+            No active emergency locations available
+        </option>
+    {% endif %}
+
+</select>
+
+             
+            </div>
+
+            <div class="form-group">
+              <label for="incidentType">Disaster Classification</label>
+              <select id="incidentType" name="incident_type" class="form-control" required>
+                <option value="" disabled selected>Select classification</option>
+                <option value="flood_runoff">Flash Flood / High-Water Runoff</option>
+                <option value="infrastructure">Structural / Grid Interruption</option>
+                <option value="supply_exhaustion">Critical Supply Exhaustion</option>
+                <option value="mass_displacement">Mass Displacement Relocation</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="incidentTitle">Incident Summary</label>
+            <input 
+              type="text" 
+              id="incidentTitle" 
+              name="title" 
+              class="form-control" 
+              placeholder="e.g., Runoff Breach near Prem Nagar Primary Clinic" 
+              required
+            >
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="resourceNeeded">Primary Resource Deficit</label>
+              <select id="resourceNeeded" name="resource_type" class="form-control" required>
+                <option value="" disabled selected>Select supply category</option>
+                <option value="water_purification">Water Purification Kits</option>
+                <option value="trauma_packs">Trauma / Clinical Packs</option>
+                <option value="emergency_shelter">Emergency Canopies / Tents</option>
+                <option value="solar_generators">Solar Generation Cells</option>
+                <option value="rations">High-Calorie Rations</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="quantityNeeded">Estimated Units Needed</label>
+              <input 
+                type="number" 
+                id="quantityNeeded" 
+                name="quantity" 
+                class="form-control" 
+                placeholder="e.g., 350" 
+                min="1" 
+                required
+              >
+            </div>
+          </div>
+
+          <div class="form-group-row">
+            <div class="form-group">
+              <label for="geoCoordinates">GPS Coordinate Reference</label>
+              <input 
+                type="text" 
+                id="geoCoordinates" 
+                name="coordinates" 
+                class="form-control" 
+                placeholder="e.g., 30.3340° N, 77.9620° E"
+              >
+            </div>
+
+            <div class="form-group">
+              <label for="corridorHazard">Corridor Hazard Condition</label>
+              <select id="corridorHazard" name="corridor_hazard" class="form-control">
+                <option value="clear">Clear Arterial Road (1.0x)</option>
+                <option value="moderate_debris">Debris / Partial Shoulder Block (1.4x)</option>
+                <option value="water_washout">High Water Runoff / Submerged Bridge (4.0x)</option>
+                <option value="complete_blockage">Impasse / Route Closed (Infinite)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Priority Triage Tier</label>
+            <div class="priority-selector">
+              <div class="priority-option">
+                <input type="radio" id="p1" name="priority" value="P-1" checked>
+                <label for="p1" class="priority-label">P-1 Critical</label>
+              </div>
+              <div class="priority-option">
+                <input type="radio" id="p2" name="priority" value="P-2">
+                <label for="p2" class="priority-label">P-2 Elevated</label>
+              </div>
+              <div class="priority-option">
+                <input type="radio" id="p3" name="priority" value="P-3">
+                <label for="p3" class="priority-label">P-3 Standard</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="incidentDescription">Detailed Situation Report</label>
+            <textarea 
+              id="incidentDescription" 
+              name="description" 
+              class="form-control" 
+              placeholder="State precise field observations, affected headcounts, safe approach angles, and infrastructure details."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="reset" class="btn-reset">Clear Entries</button>
+            <button type="submit" class="btn-submit-report">Submit Incident Intake</button>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- Tactical Directives & Penalty Guidelines -->
+      <aside class="directives-panel">
+        <div class="panel-heading">
+          <h2>Triage Scoring Rules</h2>
+          <span class="panel-sub">PENALTY_WEIGHTS</span>
+        </div>
+
+        <div class="directive-block">
+          <div class="directive-card">
+            <div class="directive-title">Routing Hazard Cost Multipliers</div>
+            <div class="directive-text">
+              Selected road conditions directly scale Dijkstra edge penalties during solver optimization.
+            </div>
+
+            <table class="penalty-table">
+              <thead>
+                <tr>
+                  <th>Hazard Type</th>
+                  <th>Penalty Factor</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Paved Arterial</td>
+                  <td>1.0x (Normal)</td>
+                </tr>
+                <tr>
+                  <td>Canal / Shoulder Slush</td>
+                  <td>1.4x Added</td>
+                </tr>
+                <tr>
+                  <td>Active Water Washout</td>
+                  <td>4.0x High Cost</td>
+                </tr>
+                <tr>
+                  <td>Complete Inundation</td>
+                  <td>Culled from Graph</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="directive-card">
+            <div class="directive-title">P-1 Critical Authorization</div>
+            <div class="directive-text">
+              Reserving Priority 1 requires active clinical cold-chain disruption, structural water runoff surge, or imminent potable reserve depletion (&lt;12 hours).
+            </div>
+          </div>
+
+          <div class="directive-card">
+            <div class="directive-title">Automatic Depot Notification</div>
+            <div class="directive-text">
+              Submissions immediately notify candidate depots in the matching matrix and calculate convoy clearance corridors.
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+  </div>
+</main>
+{% endblock %}

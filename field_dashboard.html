@@ -1,0 +1,781 @@
+
+{% extends "base.html" %}
+
+{% block title %}Field Responder Dashboard | ReliefNet{% endblock %}
+
+{% block extra_head %}
+
+<style>
+
+/* =====================================
+   FIELD RESPONDER DASHBOARD
+===================================== */
+
+.field-dashboard {
+    width: 100%;
+    padding: 35px 0 65px;
+    box-sizing: border-box;
+    position: relative;
+    z-index: 2;
+}
+
+.field-dashboard .container {
+    width: calc(100% - 48px);
+    max-width: 1400px;
+    margin: auto;
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.field-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.field-title h1 {
+    color: #ffffff;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.field-title p {
+    color: #94a3b8;
+    margin-top: 10px;
+    font-size: 0.95rem;
+}
+
+.field-badge {
+    background: #082f49;
+    color: #38bdf8;
+    border: 1px solid #075985;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 750;
+}
+
+/* BUTTONS */
+
+.field-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.field-btn {
+    display: inline-block;
+    padding: 12px 19px;
+    background: #172238;
+    border: 1px solid #263449;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.field-btn:hover {
+    border-color: #38bdf8;
+    background: #1e293b;
+}
+
+.field-btn.primary {
+    background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+    color: #031525;
+    border: none;
+}
+
+.field-btn.primary:hover {
+    background: #38bdf8;
+}
+
+/* STATISTICS */
+
+.field-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.field-stat-card {
+    background: #0c1424;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.field-stat-label {
+    color: #94a3b8;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.field-stat-value {
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 850;
+    margin-top: 12px;
+}
+
+.field-stat-card.pending .field-stat-value {
+    color: #fbbf24;
+}
+
+.field-stat-card.assigned .field-stat-value {
+    color: #38bdf8;
+}
+
+.field-stat-card.completed .field-stat-value {
+    color: #00d69a;
+}
+
+/* PANELS */
+
+.field-panel {
+    background: #0c1424;
+    border: 1px solid #263449;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 28px;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.field-panel h2 {
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0 0 9px;
+}
+
+.field-panel-description {
+    color: #94a3b8;
+    font-size: 0.88rem;
+    margin-bottom: 22px;
+}
+
+/* QUICK ACCESS CARDS */
+
+.field-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.field-quick-card {
+    background: #101b2c;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    box-sizing: border-box;
+    transition: 0.2s;
+}
+
+.field-quick-card:hover {
+    border-color: #0ea5e9;
+    transform: translateY(-3px);
+}
+
+.field-quick-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+}
+
+.field-quick-card h3 {
+    color: #ffffff;
+    font-size: 1rem;
+    margin: 0 0 10px;
+}
+
+.field-quick-card p {
+    color: #94a3b8;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    min-height: 42px;
+}
+
+/* TABLE */
+
+.field-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.field-table {
+    width: 100%;
+    min-width: 750px;
+    border-collapse: collapse;
+}
+
+.field-table th {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    text-align: left;
+    padding: 15px 12px;
+    border-bottom: 1px solid #263449;
+}
+
+.field-table td {
+    color: #e2e8f0;
+    font-size: 0.86rem;
+    padding: 17px 12px;
+    border-bottom: 1px solid #263449;
+}
+
+.field-table tr:hover td {
+    background: rgba(30, 64, 100, 0.15);
+}
+
+.field-status {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.field-status.pending {
+    color: #fbbf24;
+    background: #422006;
+}
+
+.field-status.assigned {
+    color: #38bdf8;
+    background: #082f49;
+}
+
+.field-status.resolved {
+    color: #4ade80;
+    background: #052e16;
+}
+
+.field-view-btn {
+    color: #38bdf8;
+    text-decoration: none;
+    font-weight: 700;
+}
+
+.field-view-btn:hover {
+    text-decoration: underline;
+}
+
+.field-empty {
+    padding: 35px;
+    text-align: center;
+    color: #94a3b8;
+    border: 1px dashed #334155;
+    border-radius: 9px;
+}
+
+/* OPERATION INSTRUCTIONS */
+
+.field-instructions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.instruction-item {
+    background: #101b2c;
+    border: 1px solid #263449;
+    border-radius: 9px;
+    padding: 18px;
+}
+
+.instruction-item strong {
+    color: #38bdf8;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.instruction-item p {
+    color: #aab6c5;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 800px) {
+
+    .field-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .field-quick-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .field-dashboard .container {
+        width: calc(100% - 24px);
+    }
+
+    .field-dashboard {
+        padding-top: 22px;
+    }
+
+    .field-title h1 {
+        font-size: 1.4rem;
+    }
+
+    .field-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .field-instructions {
+        grid-template-columns: 1fr;
+    }
+
+    .field-panel {
+        padding: 16px;
+    }
+
+    .field-actions {
+        flex-direction: column;
+    }
+
+    .field-btn {
+        text-align: center;
+    }
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<main class="field-dashboard">
+
+<div class="container">
+
+    <!-- DASHBOARD HEADER -->
+
+    <section class="field-header">
+
+        <div class="field-title">
+
+            <h1>ReliefNet Field Operations</h1>
+
+            <p>
+                Welcome to the Field Responder Command Center.
+                Monitor emergency reports and coordinate field operations.
+            </p>
+
+        </div>
+
+        <div class="field-badge">
+            FIELD RESPONDER ACCESS
+        </div>
+
+    </section>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <section class="field-actions">
+
+        <a href="{{ url_for('emergency_reports') }}"
+           class="field-btn primary">
+            View Emergency Reports →
+        </a>
+
+        <a href="{{ url_for('report') }}"
+           class="field-btn">
+            Submit Field Report
+        </a>
+
+        <a href="{{ url_for('map_view') }}"
+           class="field-btn">
+            Open Operations Map
+        </a>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="field-stats">
+
+        <div class="field-stat-card pending">
+
+            <div class="field-stat-label">
+                Pending Emergency Reports
+            </div>
+
+            <div class="field-stat-value">
+                {{ pending_requests | default(0) }}
+            </div>
+
+        </div>
+
+
+        <div class="field-stat-card assigned">
+
+            <div class="field-stat-label">
+                Assigned Operations
+            </div>
+
+            <div class="field-stat-value">
+                {{ assigned_requests | default(0) }}
+            </div>
+
+        </div>
+
+
+        <div class="field-stat-card completed">
+
+            <div class="field-stat-label">
+                Completed Operations
+            </div>
+
+            <div class="field-stat-value">
+                {{ completed_requests | default(0) }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- QUICK ACCESS -->
+
+    <section class="field-panel">
+
+        <h2>Field Operations</h2>
+
+        <p class="field-panel-description">
+            Access the main tools required to coordinate emergency response activities.
+        </p>
+
+        <div class="field-quick-grid">
+
+            <div class="field-quick-card">
+
+                <div class="field-quick-icon">🚨</div>
+
+                <h3>Emergency Reports</h3>
+
+                <p>
+                    Review emergency reports, affected areas,
+                    incident details and response priorities.
+                </p>
+
+                <a href="{{ url_for('emergency_reports') }}"
+                   class="field-btn">
+                    View Reports →
+                </a>
+
+            </div>
+
+
+            <div class="field-quick-card">
+
+                <div class="field-quick-icon">📍</div>
+
+                <h3>Operations Map</h3>
+
+                <p>
+                    Access the operational map and identify
+                    emergency locations.
+                </p>
+
+                <a href="{{ url_for('map_view') }}"
+                   class="field-btn">
+                    Open Map →
+                </a>
+
+            </div>
+
+
+            <div class="field-quick-card">
+
+                <div class="field-quick-icon">📝</div>
+
+                <h3>Submit Field Report</h3>
+
+                <p>
+                    Submit new incident information and
+                    report field conditions.
+                </p>
+
+                <a href="{{ url_for('report') }}"
+                   class="field-btn">
+                    Submit Report →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RECENT EMERGENCY REPORTS -->
+
+    <section class="field-panel">
+
+        <h2>Recent Emergency Reports</h2>
+
+        <p class="field-panel-description">
+            Review the latest emergency reports and their current status.
+        </p>
+
+        {% if recent_requests %}
+
+        <div class="field-table-wrap">
+
+            <table class="field-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Emergency Type</th>
+                        <th>Location</th>
+                        <th>People Affected</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for item in recent_requests %}
+
+                    <tr>
+
+                        <td>
+                            #{{ item['id'] }}
+                        </td>
+
+                        <td>
+                            {{ item['emergency_type'] }}
+                        </td>
+
+                        <td>
+                            {{ item['location'] }}
+                        </td>
+
+                        <td>
+                            {{ item['people_affected'] }}
+                        </td>
+
+                        <td>
+
+                            {% set status = (item['status'] or 'Pending') | lower %}
+
+                            <span class="field-status
+                                {% if status == 'resolved' %}
+                                    resolved
+                                {% elif status == 'assigned' %}
+                                    assigned
+                                {% else %}
+                                    pending
+                                {% endif %}">
+
+                                {{ item['status'] or 'Pending' }}
+
+                            </span>
+
+                     <td>
+
+                            <a href="{{ url_for(
+                                'emergency_request_details',
+                                request_id=item['id']
+                            ) }}"
+                            class="field-view-btn">
+
+                                View Details →
+
+                            </a>
+
+                        {% if status == 'assigned' %}
+  <button type="button"
+          data-request-id="{{ item['id'] }}"
+          onclick="shareLiveLocation(this.dataset.requestId)"
+          style="margin-left:10px; background:#082f49; color:#34d399; border:1px solid #10b981; padding:4px 8px; border-radius:4px; font-size:0.75rem; cursor:pointer;">
+    Update My GPS
+  </button>
+{% endif %}
+
+                        </td>   
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="field-empty">
+
+            <h3>No Recent Emergency Reports</h3>
+
+            <p>
+                New emergency reports will appear here when submitted.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- FIELD INSTRUCTIONS -->
+
+    <section class="field-panel">
+
+        <h2>Field Operations Guidelines</h2>
+
+        <p class="field-panel-description">
+            Important instructions for emergency response personnel.
+        </p>
+
+        <div class="field-instructions">
+
+            <div class="instruction-item">
+
+                <strong>01. Verify Emergency Details</strong>
+
+                <p>
+                    Review the reported location, emergency type,
+                    and number of affected people before responding.
+                </p>
+
+            </div>
+
+
+            <div class="instruction-item">
+
+                <strong>02. Coordinate Response</strong>
+
+                <p>
+                    Coordinate with the assigned medical officers
+                    and resource managers when required.
+                </p>
+
+            </div>
+
+
+            <div class="instruction-item">
+
+                <strong>03. Report Field Conditions</strong>
+
+                <p>
+                    Submit accurate information about ground
+                    conditions and changing emergency situations.
+                </p>
+
+            </div>
+
+
+            <div class="instruction-item">
+
+                <strong>04. Update Emergency Status</strong>
+
+                <p>
+                    Ensure that response progress and completion
+                    information are communicated through the system.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <section class="field-panel">
+
+        <div style="
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            flex-wrap:wrap;
+            gap:15px;
+        ">
+
+            <div>
+
+                <h2>ReliefNet Field Command</h2>
+
+                <p style="color:#94a3b8;font-size:0.85rem;">
+                    Emergency response and field coordination system.
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}"
+               class="field-btn primary">
+
+                Log Out →
+
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+</main>
+<script>
+function shareLiveLocation(requestId) {
+  if (!navigator.geolocation) {
+    alert("Geolocation is not supported by your browser.");
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      fetch("{{ url_for('update_responder_location') }}", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          request_id: requestId,
+          lat: pos.coords.latitude,
+          lng: pos.coords.longitude
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.status === "updated") {
+          alert("Live location updated on the Operations Map.");
+        }
+      });
+    },
+    () => alert("Unable to access GPS location. Please allow location permissions.")
+  );
+}
+</script>
+
+{% endblock %}

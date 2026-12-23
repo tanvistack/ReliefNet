@@ -1,0 +1,400 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Records | ReliefNet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px;
+            background: #080f1d;
+            color: #e8eef8;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 30px;
+        }
+
+        .subtitle {
+            color: #94a9c5;
+        }
+
+        a {
+            color: #27b8ff;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: #111e31;
+            border: 1px solid #263951;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 25px;
+        }
+
+        .count {
+            color: #35c4ff;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid #293b53;
+            font-size: 14px;
+        }
+
+        th {
+            color: #42c5ff;
+            background: #0b1627;
+        }
+
+        td {
+            color: #dce7f5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            background: #173b35;
+            color: #65e5b4;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 35px;
+            color: #9aabc0;
+        }
+
+        .back-btn {
+            background: #078dcc;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+        }
+        
+/* FIX PATIENT TABLE ACTION BUTTON */
+
+table {
+    width: 100%;
+    min-width: 1100px;
+    table-layout: auto;
+}
+
+th:last-child,
+td:last-child {
+    min-width: 130px;
+    width: 130px;
+    text-align: center;
+    white-space: nowrap;
+}
+
+td:last-child a {
+    display: inline-block;
+    min-width: 90px;
+    padding: 10px 15px;
+    white-space: nowrap;
+    text-align: center;
+    border-radius: 8px;
+    background: #078dcc;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+td:last-child a:hover {
+    background: #0878ad;
+}
+
+/* PATIENT SEARCH AND FILTERS */
+
+.filter-toolbar {
+    display: grid;
+    grid-template-columns: 2fr 1fr auto;
+    gap: 14px;
+    margin: 20px 0;
+    align-items: center;
+}
+
+.filter-toolbar input,
+.filter-toolbar select {
+    width: 100%;
+    padding: 13px 15px;
+    background: #080f1d;
+    color: #e8eef8;
+    border: 1px solid #293d56;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+.filter-toolbar input:focus,
+.filter-toolbar select:focus {
+    border-color: #078dcc;
+}
+
+.reset-filter {
+    padding: 13px 18px;
+    background: #263951;
+    color: white;
+    border-radius: 8px;
+    text-align: center;
+    cursor: pointer;
+    border: none;
+    font-weight: 600;
+}
+
+.reset-filter:hover {
+    background: #354d69;
+}
+
+.filter-summary {
+    color: #94a9c5;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
+.no-results {
+    display: none;
+    text-align: center;
+    padding: 30px;
+    color: #94a9c5;
+}
+
+@media(max-width: 700px) {
+    .filter-toolbar {
+        grid-template-columns: 1fr;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Registered Patient Records</h1>
+            <div class="subtitle">
+                ReliefNet | Medical Patient Management
+            </div>
+        </div>
+
+        {% if session.get('user_role', '').lower() == 'medical officer' %}
+            <a href="{{ url_for('medical_dashboard') }}">
+                ← Medical Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('dashboard') }}">
+                ← Admin Dashboard
+            </a>
+        {% endif %}
+    </div>
+
+    <section class="panel">
+        <h3>Total Registered Patients</h3>
+        <div class="count">{{ patients|length }}</div>
+    </section>
+
+    <section class="panel">
+
+        <h2>Patient Details</h2>
+        
+<div class="filter-toolbar">
+
+    <input
+        type="text"
+        id="patientSearch"
+        placeholder="Search by patient name or Patient ID..."
+        oninput="filterPatients()">
+
+    <select id="statusFilter" onchange="filterPatients()">
+        <option value="">All Treatment Statuses</option>
+        <option value="Admitted">Admitted</option>
+        <option value="Under Treatment">Under Treatment</option>
+        <option value="Discharged">Discharged</option>
+    </select>
+
+    <button type="button"
+            class="reset-filter"
+            onclick="resetPatientFilters()">
+        Reset Filters
+    </button>
+
+</div>
+
+<div class="filter-summary" id="filterSummary">
+    Showing {{ patients|length }} patients
+</div>
+
+
+        <div class="table-wrap">
+
+            <table id="patientTable">
+                <thead>
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Patient Name</th>
+                        <th>Age</th>
+                        <th>Emergency ID</th>
+                        <th>Medical Team</th>
+                        <th>Treatment Camp</th>
+                        <th>Health Condition</th>
+                        <th>Treatment Status</th>
+                        <th>Medical Notes</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for patient in patients %}
+                    <tr>
+                        <tr class="patient-row"
+                        data-name="{{ patient.patient_name|lower }}"
+                        data-code="{{ patient.patient_code|lower }}"
+                        data-status="{{ patient.treatment_status|lower }}">
+                        <td>{{ patient.patient_code }}</td>
+                        <td>{{ patient.patient_name }}</td>
+                        <td>{{ patient.age if patient.age is not none else 'N/A' }}</td>
+                        <td>#{{ patient.emergency_id }}</td>
+                        <td>{{ patient.team_name or 'Not Assigned' }}</td>
+                        <td>{{ patient.camp_name or 'Not Assigned' }}</td>
+                        <td>{{ patient.health_condition or 'Not Updated' }}</td>
+                        <td>
+                            <span class="status">
+                                {{ patient.treatment_status }}
+                            </span>
+                        </td>
+                        <td>{{ patient.treatment_notes or 'No notes' }}</td>
+                        <td>
+                  <a href="{{ url_for('patient_medical_case', patient_id=patient.id) }}">
+    Open Case
+</a>
+                </td>
+                 </tr>
+
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="empty">
+                            No patients have been registered yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+            </table>
+            <div id="noSearchResults" class="no-results">
+    No matching patients found.
+</div>
+
+        </div>
+    </section>
+
+    <a class="back-btn"
+       href="{{ url_for('medical_assignment') }}">
+        + Register Another Patient
+    </a>
+
+</div>
+
+
+
+<script>
+function filterPatients() {
+
+    const searchValue = document
+        .getElementById('patientSearch')
+        .value.toLowerCase()
+        .trim();
+
+    const statusValue = document
+        .getElementById('statusFilter')
+        .value.toLowerCase();
+
+    const rows = document.querySelectorAll(
+        '#patientTable tbody tr.patient-row'
+    );
+
+    let visibleCount = 0;
+
+    rows.forEach(row => {
+
+        const patientName = row.dataset.name;
+        const patientCode = row.dataset.code;
+        const patientStatus = row.dataset.status;
+
+        const matchesSearch =
+            patientName.includes(searchValue) ||
+            patientCode.includes(searchValue);
+
+        const matchesStatus =
+            !statusValue || patientStatus === statusValue;
+
+        const visible = matchesSearch && matchesStatus;
+
+        row.style.display = visible ? '' : 'none';
+
+        if (visible) {
+            visibleCount++;
+        }
+    });
+
+    document.getElementById('filterSummary').textContent =
+        `Showing ${visibleCount} of ${rows.length} patients`;
+
+    document.getElementById('noSearchResults').style.display =
+        visibleCount === 0 ? 'block' : 'none';
+}
+
+function resetPatientFilters() {
+
+    document.getElementById('patientSearch').value = '';
+    document.getElementById('statusFilter').value = '';
+
+    filterPatients();
+}
+</script>
+</body>
+
+</body>
+</html>

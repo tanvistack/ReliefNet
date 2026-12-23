@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReliefNet | Intelligent Emergency Resource Coordination System</title>
+  
+  <!-- Tactical Display Font for Brand -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Background Compass & Tactical Telemetry -->
+  <div class="tactical-background">
+    <div class="radar-rings">
+      <div class="compass-rose"></div>
+      <div class="radar-sweep"></div>
+    </div>
+    <div class="tactical-marker marker-top-left">SYS_FEED: ACTIVE // GRID SECTOR 04</div>
+    <div class="tactical-marker marker-mid-right">LAT 27.1767° N // LON 78.0081° E</div>
+    <div class="tactical-marker marker-bottom-left">STATUS: DISPATCH LOGISTICS READY</div>
+  </div>
+
+  <!-- 1. Fixed Navigation Bar -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#home" class="brand">
+        <div class="brand-badge">
+          <!-- Tactical Command Shield & Emergency Pulse Beacon -->
+          <svg viewBox="0 0 24 24" class="brand-icon">
+            <defs>
+              <linearGradient id="brand-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#818cf8" />
+              </linearGradient>
+            </defs>
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z" fill="none" stroke="url(#brand-grad)" stroke-width="1.8" stroke-linejoin="round" />
+            <path d="M12 7v5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.2" fill="#818cf8" />
+          </svg>
+          <div class="brand-beacon-ring"></div>
+        </div>
+        <span class="brand-text">Relief<span class="brand-accent">Net</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#operations">Operations</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      
+<div class="auth-buttons">
+    <a href="/login" class="btn-login">Login</a>
+    <a href="/signup" class="btn-signup">Sign Up</a>
+    <a href="{{ url_for('emergency_request') }}" class="btn-primary">
+        Report Emergency
+    </a>
+</div>
+
+  </header>
+  
+
+  <!-- 2. Hero Section -->
+  <section class="hero-section" id="home">
+    <div class="container">
+      <div class="hero-banner">
+        
+        <!-- Clean Tactical Topographic Wave Layer -->
+        <div class="topographic-wrapper">
+          <svg class="topographic-svg" viewBox="0 0 1200 500" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="topo-fade" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.15" />
+                <stop offset="100%" stop-color="#818cf8" stop-opacity="0.45" />
+              </linearGradient>
+            </defs>
+            <g class="clean-waves">
+              <path class="smooth-wave wave-1" d="M 350 500 C 550 480 620 280 820 240 C 980 200 1080 320 1250 210 L 1250 500 Z" />
+              <path class="smooth-wave wave-2" d="M 450 500 C 620 440 700 220 900 180 C 1050 140 1120 250 1250 140 L 1250 500 Z" />
+              <path class="smooth-wave wave-3" d="M 580 500 C 720 420 820 160 980 120 C 1100 80 1180 180 1250 80 L 1250 500 Z" />
+            </g>
+          </svg>
+        </div>
+
+        <div class="disaster-wave-layer"></div>
+        
+        <div class="hero-content">
+          <h1>Welcome to ReliefNet</h1>
+          <div class="tagline">Intelligent Emergency Resource Coordination System</div>
+          <p class="intro">A centralized platform designed to organize field inventory, track incident locations, and direct emergency resources during critical operations.</p>
+          <div class="hero-actions">
+            <a href="/signup" class="btn-main">Get Started</a>
+            <a href="/dashboard" class="btn-secondary">Explore Platform</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Operations in Action (Disaster Help Imagery) -->
+  <section class="section-block" id="operations">
+    <div class="container">
+      <h2 class="section-title">Field Response in Action</h2>
+      <div class="operations-grid">
+        <div class="operation-card">
+          <div class="operation-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1547683905-f686c993aae5?auto=format&fit=crop&w=700&q=80" alt="Flood rescue responders delivering aid" class="operation-img">
+            <span class="operation-tag">Rescue Operations</span>
+          </div>
+          <div class="operation-info">
+            <h3>Flood &amp; Hazard Evacuation</h3>
+            <p>Deploying specialized watercraft teams and navigating blocked logistical routes to extract stranded civilians safely.</p>
+          </div>
+        </div>
+
+        <div class="operation-card">
+          <div class="operation-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=700&q=80" alt="Emergency medical logistics personnel" class="operation-img">
+            <span class="operation-tag">Medical Logistics</span>
+          </div>
+          <div class="operation-info">
+            <h3>Triage &amp; Critical Medical Reserves</h3>
+            <p>Directing emergency oxygen, blood reserves, and urgent clinical kits directly to front-line field triage centers.</p>
+          </div>
+        </div>
+
+        <div class="operation-card">
+          <div class="operation-image-wrapper">
+            <img src="https://images.unsplash.com/photo-1469571486292-0ba58a3f068b?auto=format&fit=crop&w=700&q=80" alt="Disaster relief volunteer supply distribution" class="operation-img">
+            <span class="operation-tag">Food &amp; Shelter</span>
+          </div>
+          <div class="operation-info">
+            <h3>Humanitarian Supply Distribution</h3>
+            <p>Tracking inventory tallies for drinking water, ration packets, and temporary shelter kits across regional staging hubs.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. About Section -->
+  <section class="section-block" id="about">
+    <div class="container">
+      <h2 class="section-title">About ReliefNet</h2>
+      <div class="about-card">
+        <p>Disaster response operations often fail due to fragmented communication and delayed supply delivery. ReliefNet provides an automated coordination pipeline that receives real-time field requests, checks active supply reserves, and matches local personnel with urgent rescue demands.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Key Features -->
+  <section class="section-block" id="features">
+    <div class="container">
+      <h2 class="section-title">Key Features</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <h3>Emergency Alerts</h3>
+          <p>Instant broadcast system for incoming weather hazards and status updates.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Disaster Reporting</h3>
+          <p>Structured intake forms for reporting damage, casualties, and urgent needs.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Resource Management</h3>
+          <p>Live tracking of medical supplies, food reserves, and response vehicles.</p>
+        </div>
+        <div class="feature-card">
+          <h3>Location Intelligence</h3>
+          <p>Geographical mapping of safe zones, blocked routes, and operational hubs.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Footer -->
+  <footer id="contact">
+    <div class="container">
+      <div class="footer-columns">
+        <div class="footer-col">
+          <h4>ReliefNet System</h4>
+          <p>Automating logistics and incident command during regional emergencies.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Project Details</h4>
+          <p>Presented by: Tanvi</p>
+          <p>Program: BCA AI &amp; Data Science</p>
+        </div>
+        <div class="footer-col">
+          <h4>Email </h4>
+          <div class="footer-group">
+            <a href="mailto:tanvi82181@gmail.com" class="footer-link">tanvi82181@gmail.com ↗</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Follow ON</h4>
+          <div class="footer-group">
+            <ul class="footer-socials">
+              <li><a href="https://www.linkedin.com/in/tanvi-stack986" target="_blank" rel="noopener noreferrer" class="footer-link">LinkedIn ↗</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-logo-banner">
+        <span>RELIEFNET</span>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 ReliefNet. All rights reserved.</div>
+        <div>Emergency Coordination Network</div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>

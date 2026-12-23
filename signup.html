@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up | ReliefNet</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 36px 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 25px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-main), var(--accent-violet));
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    .auth-header {
+      margin-bottom: 24px;
+    }
+
+    .auth-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .auth-header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-field,
+    .select-field {
+      width: 100%;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .select-field {
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 16px;
+      cursor: pointer;
+    }
+
+    .select-field option {
+      background-color: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    .input-field:focus,
+    .select-field:focus {
+      border-color: var(--accent-main);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-dim);
+    }
+
+    .terms-group {
+      margin-bottom: 22px;
+      font-size: 0.85rem;
+    }
+
+    .terms-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      line-height: 1.4;
+    }
+
+    .terms-label input[type="checkbox"] {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      min-width: 16px;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      margin-top: 2px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .terms-label input[type="checkbox"]:checked {
+      background-color: var(--accent-main);
+      border-color: var(--accent-main);
+    }
+
+    .terms-label input[type="checkbox"]:checked::before {
+      content: "";
+      width: 8px;
+      height: 5px;
+      border-left: 2px solid #082f49;
+      border-bottom: 2px solid #082f49;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .terms-label a {
+      color: var(--accent-main);
+      text-decoration: none;
+    }
+
+    .terms-label a:hover {
+      text-decoration: underline;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--accent-main);
+      border: 1px solid var(--accent-main);
+      color: #082f49;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-submit:active {
+      transform: scale(0.99);
+    }
+
+    .auth-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-muted);
+      padding-top: 20px;
+    }
+
+    .auth-footer a {
+      color: var(--accent-main);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .auth-footer a:hover {
+      color: var(--accent-light);
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tactical Background Atmosphere -->
+  <div class="tactical-background">
+    <div class="radar-rings">
+      <div class="compass-rose"></div>
+      <div class="radar-sweep"></div>
+    </div>
+  </div>
+
+  <div class="tactical-marker marker-top-left">REG_PORT: 0443 // NEW_OPERATOR</div>
+  <div class="tactical-marker marker-mid-right">ENCRYPTION: SHA-256</div>
+  <div class="tactical-marker marker-bottom-left">GRID_REF: 30.3165° N, 78.0322° E</div>
+
+  <!-- Header Navigation -->
+  <header>
+    <div class="container nav-inner">
+      <a href="{{ url_for('index') }}" class="brand">
+        <div class="brand-badge">
+          <div class="brand-beacon-ring"></div>
+          <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <span class="brand-text">Relief<span class="brand-accent">Net</span></span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('index') }}#about">About</a></li>
+        <li><a href="{{ url_for('index') }}#operations">Operations</a></li>
+        <li><a href="{{ url_for('index') }}#features">Features</a></li>
+      </ul>
+
+      <div class="auth-buttons">
+        <a href="{{ url_for('login') }}" class="btn-login">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sign Up Form Container -->
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h1>Register Personnel</h1>
+        <p>Provision operator access for incident dispatch and resource tracking.</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-container">
+            {% for category, message in messages %}
+
+                <div class="flash-message {{ category }}">
+                    {% if category == 'warning' %}
+                        <span class="flash-icon">⚠</span>
+                    {% elif category == 'success' %}
+                        <span class="flash-icon">✓</span>
+                    {% else %}
+                        <span class="flash-icon">✕</span>
+                    {% endif %}
+
+                    <div class="flash-content">
+                        <strong>{{ message }}</strong>
+                    </div>
+                </div>
+
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
+      <form action="/signup" method="POST">
+        <div class="form-group">
+          <label for="fullname">Full Name</label>
+          <div class="input-wrapper">
+            <input 
+              type="text" 
+              id="fullname" 
+              name="fullname" 
+              class="input-field" 
+              placeholder="Enter your Full name" 
+              required 
+              autocomplete="name"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Work Email</label>
+          <div class="input-wrapper">
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              class="input-field" 
+              placeholder="operator@reliefnet.org" 
+              required 
+              autocomplete="email"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Assigned Role</label>
+          <div class="input-wrapper">
+            <select id="role" name="role" class="select-field" required>
+              <option value="Admin">Admin</option>
+              <option value="Resource Manager">Resource Manager</option>
+              <option value="Medical Officer">Medical Officer</option>
+              <option value="Field Responder">Field Responder</option>
+            </select>
+          </div>
+        </div>
+
+        
+<div class="form-row">
+
+    <!-- Password -->
+    <div class="form-group">
+        <label for="password">Password</label>
+
+        <input
+            type="password"
+            name="password"
+            id="password"
+            placeholder="Create a strong password"
+            minlength="8"
+            required
+        >
+
+        <small class="password-hint">
+            Minimum 8 characters, including uppercase,
+            lowercase, number and special character.
+        </small>
+    </div>
+
+    <!-- Confirm Password -->
+    <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+
+        <input
+            type="password"
+            name="confirm_password"
+            id="confirm_password"
+            placeholder="Confirm your password"
+            required
+        >
+    </div>
+
+</div>
+
+
+        <div class="terms-group">
+          <label class="terms-label">
+            <input type="checkbox" name="agree_terms" required>
+            <span>I agree to follow emergency data protocols and verify operational reports accurately.</span>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-submit">Complete Registration</button>
+      </form>
+
+      <div class="auth-footer">
+        Already registered? <a href="{{ url_for('login') }}">Access dashboard</a>
+      </div>
+    </div>
+  </main>
+
+</body>
+</html>

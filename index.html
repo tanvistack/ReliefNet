@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}ReliefNet | Tactical Coordination{% endblock %}
+
+{% block content %}
+<script>
+  window.location.href = "{{ url_for('dashboard') if current_user and current_user.is_authenticated else url_for('welcome') }}";
+</script>
+<noscript>
+  <div style="padding: 40px; text-align: center; color: #fff;">
+    <h2>ReliefNet Portal</h2>
+    <p><a href="templates/welcome.html" style="color: #38bdf8;">Proceed to Welcome Portal</a> | <a
+        href="{{ url_for('dashboard') }}" style="color: #38bdf8;">Operations Dashboard</a></p>
+  </div>
+</noscript>
+{% endblock %}

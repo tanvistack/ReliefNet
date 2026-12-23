@@ -1,0 +1,406 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Medical Assignment | ReliefNet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #080f1d;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 28px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #f8fafc;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        a {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: #111c2e;
+            border: 1px solid #25354a;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 24px;
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 20px;
+        }
+
+        .info {
+            background: #102b40;
+            border: 1px solid #155e85;
+            color: #7dd3fc;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-size: 13px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            color: #cbd5e1;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            background: #080f1d;
+            border: 1px solid #334155;
+            border-radius: 7px;
+            color: white;
+            outline: none;
+            font: inherit;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #38bdf8;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .submit-btn {
+            background: #0284c7;
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 7px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #0369a1;
+        }
+
+        .flash {
+            padding: 14px 17px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        .flash.success {
+            background: #123526;
+            color: #86efac;
+            border: 1px solid #166534;
+        }
+
+        .flash.warning {
+            background: #48220f;
+            color: #fbbf24;
+            border: 1px solid #85420d;
+        }
+
+        .flash.error {
+            background: #451b20;
+            color: #fca5a5;
+            border: 1px solid #78343a;
+        }
+
+        .empty {
+            padding: 22px;
+            background: #0b1526;
+            border-radius: 8px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        .note {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-top: 7px;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 15px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Medical Assignment Center</h1>
+            <div class="subtitle">
+                ReliefNet | Emergency Patient Registration
+            </div>
+        </div>
+
+        <a href="{{ url_for('dashboard') }}">
+            ← Admin Dashboard
+        </a>
+    </header>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="panel">
+
+        <h2>Assign Medical Team & Register Patient</h2>
+
+        <div class="info">
+            Select an emergency request, assign a medical team and
+            treatment camp, then enter the individual patient's details.
+            Register each affected person separately.
+        </div>
+
+        {% if emergency_requests and teams and camps %}
+
+        <form method="POST"
+              action="{{ url_for('register_medical_patient') }}">
+
+            <div class="form-grid">
+
+                <!-- EMERGENCY -->
+                <div class="form-group full-width">
+
+                    <label>Select Emergency Request *</label>
+
+                    <select name="emergency_id" id="emergency_id" required>
+                        <option value="">Choose Emergency Request</option>
+
+                        {% for item in emergency_requests %}
+
+                        <option value="{{ item['id'] }}"
+                            data-affected="{{ item['people_affected'] }}"
+                            data-registered="{{ registered_counts.get(item['id'], 0) }}">
+
+                            Request #{{ item['id'] }}
+                            | {{ item['emergency_type'] }}
+                            | {{ item['location'] }}
+                            | Affected: {{ item['people_affected'] }}
+                            | Registered: {{ registered_counts.get(item['id'], 0) }}
+
+                        </option>
+
+                        {% endfor %}
+                    </select>
+
+                    <div class="note" id="patient-count">
+                        Select an emergency to view registration progress.
+                    </div>
+
+                </div>
+
+                <!-- MEDICAL TEAM -->
+                <div class="form-group">
+
+                    <label>Assign Medical Team *</label>
+
+                    <select name="team_id" required>
+                        <option value="">Select Medical Team</option>
+
+                        {% for team in teams %}
+
+                        <option value="{{ team['id'] }}">
+
+                            {{ team['team_name'] }}
+                            | Leader: {{ team['team_leader'] }}
+                            | {{ team['status'] }}
+
+                        </option>
+
+                        {% endfor %}
+                    </select>
+
+                </div>
+
+                <!-- MEDICAL CAMP -->
+                <div class="form-group">
+
+                    <label>Select Treatment Camp *</label>
+
+                    <select name="camp_id" required>
+                        <option value="">Select Medical Camp</option>
+
+                        {% for camp in camps %}
+
+                        <option value="{{ camp['id'] }}"
+                            {% if camp['current_patients'] >= camp['capacity'] %}
+                                disabled
+                            {% endif %}>
+
+                            {{ camp['camp_name'] }}
+                            | {{ camp['area'] }}
+                            | Available:
+                            {{ camp['capacity'] - camp['current_patients'] }}
+
+                        </option>
+
+                        {% endfor %}
+                    </select>
+
+                </div>
+
+                <!-- PATIENT NAME -->
+                <div class="form-group">
+
+                    <label>Patient Name *</label>
+
+                    <input type="text"
+                           name="patient_name"
+                           placeholder="Enter patient's full name"
+                           required>
+
+                </div>
+
+                <!-- AGE -->
+                <div class="form-group">
+
+                    <label>Patient Age</label>
+
+                    <input type="number"
+                           name="age"
+                           min="0"
+                           max="120"
+                           placeholder="Enter age">
+
+                </div>
+
+                <!-- NOTES -->
+                <div class="form-group full-width">
+
+                    <label>Initial Medical Notes</label>
+
+                    <textarea name="treatment_notes"
+                              placeholder="Enter initial observations or treatment information"></textarea>
+
+                </div>
+
+            </div>
+
+            <button type="submit" class="submit-btn">
+                Register Patient & Assign Medical Support
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <div class="empty">
+
+            {% if not emergency_requests %}
+                No emergency requests are available.
+            {% elif not teams %}
+                No available medical teams. Please register a team first.
+            {% elif not camps %}
+                No active medical camps available. Please register a camp first.
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+<script>
+    const emergencySelect = document.getElementById('emergency_id');
+    const countInfo = document.getElementById('patient-count');
+
+    if (emergencySelect && countInfo) {
+
+        emergencySelect.addEventListener('change', function () {
+
+            const selected = this.options[this.selectedIndex];
+
+            if (!selected.value) {
+                countInfo.textContent =
+                    'Select an emergency to view registration progress.';
+                return;
+            }
+
+            const affected = Number(selected.dataset.affected);
+            const registered = Number(selected.dataset.registered);
+            const remaining = Math.max(affected - registered, 0);
+
+            countInfo.textContent =
+                `Affected: ${affected} | Registered: ${registered} | Remaining: ${remaining}`;
+        });
+    }
+</script>
+
+</body>
+</html>

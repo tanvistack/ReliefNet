@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Teams | ReliefNet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #080f1d;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            color: #f8fafc;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            font-size: 14px;
+        }
+
+        .back-link {
+            color: #38bdf8;
+            text-decoration: none;
+        }
+
+        .panel {
+            background: #111c2e;
+            border: 1px solid #25354a;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 19px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 17px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            background: #080f1d;
+            border: 1px solid #334155;
+            color: white;
+            outline: none;
+        }
+
+        input:focus, select:focus {
+            border-color: #38bdf8;
+        }
+
+        button {
+            border: none;
+            padding: 11px 17px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .add-btn {
+            margin-top: 18px;
+            background: #0284c7;
+            color: white;
+        }
+
+        .save-btn {
+            background: #0369a1;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .flash {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .flash.success {
+            background: #123526;
+            color: #86efac;
+            border: 1px solid #166534;
+        }
+
+        .flash.warning {
+            background: #48220f;
+            color: #fbbf24;
+            border: 1px solid #85420d;
+        }
+
+        .flash.error {
+            background: #451b20;
+            color: #fca5a5;
+            border: 1px solid #78343a;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 10px;
+            border-bottom: 1px solid #25354a;
+            vertical-align: top;
+        }
+
+        th {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        td {
+            font-size: 13px;
+        }
+
+        .status {
+            color: #86efac;
+        }
+
+        .edit-form {
+            display: grid;
+            gap: 8px;
+            min-width: 180px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #94a3b8;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .panel {
+                padding: 17px;
+            }
+        }
+        
+/* MEDICAL TEAM STATISTICS */
+
+.team-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 25px;
+}
+
+.stat-card {
+    background: #050505;
+    border: 1px solid #303030;
+    border-radius: 19px;
+    padding: 20px;
+    min-height: 158px;
+}
+
+.stat-icon {
+    font-size: 27px;
+    font-weight: bold;
+    margin-bottom: 12px;
+}
+
+.stat-card h2 {
+    font-size: 38px;
+    margin: 0 0 2px;
+    font-weight: 700;
+}
+
+.stat-card h3 {
+    font-size: 27px;
+    margin: 0;
+}
+
+.stat-card p {
+    color: #c4c4c4;
+    font-size: 16px;
+    margin: 8px 0 0;
+}
+
+.total-card .stat-icon,
+.total-card h2,
+.total-card h3 {
+    color: #60a5fa;
+}
+
+.available-card .stat-icon,
+.available-card h2,
+.available-card h3 {
+    color: #34d399;
+}
+
+.busy-card .stat-icon,
+.busy-card h2,
+.busy-card h3 {
+    color: #fbbf24;
+}
+
+@media (max-width: 650px) {
+    .team-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Medical Teams Management</h1>
+            <div class="subtitle">
+                ReliefNet | Medical Operations and Team Coordination
+            </div>
+        </div>
+
+        {% if session.get('user_role', '').lower() == 'medical officer' %}
+            <a class="back-link"
+               href="{{ url_for('medical_dashboard') }}">
+                ← Medical Dashboard
+            </a>
+        {% else %}
+            <a class="back-link" href="{{ url_for('dashboard') }}">
+                ← Admin Dashboard
+            </a>
+        {% endif %}
+    </header>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    
+<!-- MEDICAL TEAM STATISTICS -->
+<section class="team-stats">
+
+    <div class="stat-card total-card">
+        <div class="stat-icon">♧</div>
+        <h2>{{ total_teams }}</h2>
+        <h3>Total</h3>
+        <p>Medical Teams</p>
+    </div>
+
+    <div class="stat-card available-card">
+        <div class="stat-icon">✓</div>
+        <h2>{{ available_teams }}</h2>
+        <h3>Available</h3>
+        <p>Ready for assignment</p>
+    </div>
+
+    <div class="stat-card busy-card">
+        <div class="stat-icon">⌁</div>
+        <h2>{{ busy_teams }}</h2>
+        <h3>Busy</h3>
+        <p>Currently assigned</p>
+    </div>
+
+</section>
+
+    <!-- ADD TEAM: ADMIN ONLY -->
+    {% if can_manage %}
+    <section class="panel">
+
+        <h2>Register New Medical Team</h2>
+
+        <form method="POST"
+              action="{{ url_for('add_medical_team') }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Team Name *</label>
+                    <input type="text"
+                           name="team_name"
+                           placeholder="Example: Team Alpha"
+                           required>
+                </div>
+
+                <div>
+                    <label>Team Leader *</label>
+                    <input type="text"
+                           name="team_leader"
+                           placeholder="Enter team leader name"
+                           required>
+                </div>
+
+                <div>
+                    <label>Contact Number</label>
+                    <input type="tel"
+                           name="contact_number"
+                           placeholder="Enter contact number">
+                </div>
+
+                <div>
+                    <label>Specialization</label>
+                    <select name="specialization">
+                        <option value="">Select specialization</option>
+                        <option>General Emergency Care</option>
+                        <option>First Aid</option>
+                        <option>Trauma Care</option>
+                        <option>Cardiac Care</option>
+                        <option>Ambulance Support</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                + Add Medical Team
+            </button>
+
+        </form>
+    </section>
+    {% endif %}
+
+    <!-- TEAM LIST -->
+    <section class="panel">
+
+        <h2>Registered Medical Teams</h2>
+
+        <div class="table-wrap">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Team ID</th>
+                        <th>Team Name</th>
+                        <th>Team Leader</th>
+                        <th>Contact</th>
+                        <th>Specialization</th>
+                        <th>Status</th>
+                        {% if can_manage %}
+                            <th>Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for team in teams %}
+
+                    <tr>
+                        <td>MT-{{ "%03d"|format(team['id']) }}</td>
+
+                        {% if can_manage %}
+                        <td colspan="5">
+                            <form class="edit-form"
+                                  method="POST"
+                                  action="{{ url_for('edit_medical_team', team_id=team['id']) }}">
+
+                                <input type="text"
+                                       name="team_name"
+                                       value="{{ team['team_name'] }}"
+                                       required>
+
+                                <input type="text"
+                                       name="team_leader"
+                                       value="{{ team['team_leader'] }}"
+                                       required>
+
+                                <input type="text"
+                                       name="contact_number"
+                                       value="{{ team['contact_number'] or '' }}">
+
+                                <input type="text"
+                                       name="specialization"
+                                       value="{{ team['specialization'] or '' }}">
+
+                                <select name="status">
+                                    {% for s in ['Available', 'Assigned', 'Unavailable'] %}
+                                        <option value="{{ s }}"
+                                            {% if team['status'] == s %}selected{% endif %}>
+                                            {{ s }}
+                                        </option>
+                                    {% endfor %}
+                                </select>
+
+                                <button type="submit" class="save-btn">
+                                    Save Changes
+                                </button>
+                            </form>
+                        </td>
+
+                        <td>
+                            <div class="actions">
+                                <form method="POST"
+                                      action="{{ url_for('delete_medical_team', team_id=team['id']) }}"
+                                      onsubmit="return confirm('Delete this medical team?');">
+
+                                    <button class="delete-btn" type="submit">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+
+                        {% else %}
+                        <td>{{ team['team_name'] }}</td>
+                        <td>{{ team['team_leader'] }}</td>
+                        <td>{{ team['contact_number'] or 'Not provided' }}</td>
+                        <td>{{ team['specialization'] or 'General' }}</td>
+                        <td>{{ team['status'] }}</td>
+                        {% endif %}
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="7" class="empty">
+                            No medical teams registered yet.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>

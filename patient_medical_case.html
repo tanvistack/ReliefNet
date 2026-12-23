@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Medical Case | ReliefNet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #080f1d;
+            color: #e8eef8;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #93a9c4;
+        }
+
+        .panel {
+            background: #111e31;
+            border: 1px solid #293d56;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 22px;
+        }
+
+        .details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+        }
+
+        .detail-label {
+            color: #8fa6c2;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .detail-value {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .status {
+            color: #62e5b4;
+        }
+
+        .history-item {
+            border-left: 3px solid #16a6d9;
+            padding: 12px 16px;
+            margin: 15px 0;
+            background: #0c192a;
+            border-radius: 5px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            background: #078dcc;
+            color: white;
+            padding: 11px 17px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .empty {
+            color: #9aabc0;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+        }
+
+/* PATIENT TREATMENT FORM */
+
+.treatment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.treatment-form .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.treatment-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.treatment-form label {
+    color: #dce8f8;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.treatment-form input,
+.treatment-form select,
+.treatment-form textarea {
+    width: 100%;
+    padding: 15px;
+    background: #080f1d;
+    color: #f1f5fb;
+    border: 1px solid #293d56;
+    border-radius: 8px;
+    font-size: 15px;
+    font-family: Arial, sans-serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.treatment-form input:focus,
+.treatment-form select:focus,
+.treatment-form textarea:focus {
+    border-color: #079bdc;
+    box-shadow: 0 0 0 3px rgba(7, 155, 220, 0.15);
+}
+
+.treatment-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.treatment-form select {
+    cursor: pointer;
+}
+
+.treatment-form h3 {
+    color: #f1f5fb;
+    margin: 5px 0 0;
+}
+
+.treatment-form button {
+    width: fit-content;
+    padding: 14px 24px;
+    background: #078dcc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.treatment-form button:hover {
+    background: #0878ad;
+    transform: translateY(-1px);
+}
+
+@media (max-width: 650px) {
+    .treatment-form .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+/* MEDICAL ASSIGNMENT FORM */
+
+.assignment-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.assignment-form .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+.assignment-form label {
+    color: #dce8f8;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.assignment-form select {
+    width: 100%;
+    padding: 14px;
+    background: #080f1d;
+    color: #f1f5fb;
+    margin-bottom: 5px;
+    border: 1px solid #293d56;
+    border-radius: 8px;
+    font-size: 15px;
+}
+
+.assignment-form button {
+    width: fit-content;
+    padding: 14px 24px;
+    background: #078dcc;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.assignment-form button:hover {
+    background: #0878ad;
+}  
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <div>
+            <h1>Patient Medical Case</h1>
+            <div class="subtitle">
+                ReliefNet | Individual Patient Information
+            </div>
+        </div>
+
+        <a class="back-btn"
+           href="{{ url_for('medical_patients') }}">
+            ← Back to Patient Records
+        </a>
+    </div>
+
+    <section class="panel">
+
+        <h2>Patient Information</h2>
+
+        <div class="details">
+
+            <div>
+                <div class="detail-label">Patient Code</div>
+                <div class="detail-value">{{ patient.patient_code }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Patient Name</div>
+                <div class="detail-value">{{ patient.patient_name }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Age</div>
+                <div class="detail-value">
+                    {{ patient.age if patient.age is not none else 'N/A' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Emergency ID</div>
+                <div class="detail-value">#{{ patient.emergency_id }}</div>
+            </div>
+
+            <div>
+                <div class="detail-label">Medical Team</div>
+                <div class="detail-value">
+                    {{ patient.team_name or 'Not Assigned' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Team Leader</div>
+                <div class="detail-value">
+                    {{ patient.team_leader or 'N/A' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Treatment Camp</div>
+                <div class="detail-value">
+                    {{ patient.camp_name or 'Not Assigned' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Camp Address</div>
+                <div class="detail-value">
+                    {{ patient.camp_address or 'N/A' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Health Condition</div>
+                <div class="detail-value">
+                    {{ patient.health_condition or 'Not Updated' }}
+                </div>
+            </div>
+
+            <div>
+                <div class="detail-label">Treatment Status</div>
+                <div class="detail-value status">
+                    {{ patient.treatment_status }}
+                </div>
+            </div>
+
+        </div>
+
+    </section>
+
+    
+        <!-- UPDATE MEDICAL ASSIGNMENT -->
+<section class="panel">
+
+    <h2>Update Medical Assignment</h2>
+
+    <form class="assignment-form" method="POST"
+          action="{{ url_for('update_patient_assignment', patient_id=patient.id) }}">
+
+        <label>Select Medical Team</label>
+        <select name="medical_team_id">
+            <option value="">No Medical Team</option>
+            {% for team in medical_teams %}
+            <option value="{{ team.id }}"
+                {% if patient.medical_team_id == team.id %}selected{% endif %}>
+                {{ team.team_name }} - {{ team.team_leader }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <label>Select Medical Camp</label>
+        <select name="medical_camp_id">
+            <option value="">No Medical Camp</option>
+            {% for camp in medical_camps %}
+            <option value="{{ camp.id }}"
+                {% if patient.medical_camp_id == camp.id %}selected{% endif %}>
+                {{ camp.camp_name }} - {{ camp.area }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <br><br>
+
+        <button type="submit">Save Assignment</button>
+
+    </form>
+
+</section>
+<section class="panel">
+        <h2>Emergency Description</h2>
+        <p>{{ patient.emergency_description or 'No description available.' }}</p>
+    </section>
+
+    <section class="panel">
+        <h2>Current Treatment Notes</h2>
+        <p>{{ patient.treatment_notes or 'No treatment notes available.' }}</p>
+    </section>
+
+
+<section class="panel">
+
+    <h2>Update Patient Treatment</h2>
+
+    <form class="treatment-form"
+          method="POST"
+          action="{{ url_for('update_patient_medical_case', patient_id=patient.id) }}">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Health Condition *</label>
+                <input type="text"
+                       name="health_condition"
+                       value="{{ patient.health_condition or '' }}"
+                       placeholder="Enter current health condition"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Treatment Status *</label>
+                <select name="treatment_status" required>
+                    <option value="Admitted"
+                        {% if patient.treatment_status == 'Admitted' %}selected{% endif %}>
+                        Admitted
+                    </option>
+
+                    <option value="Under Treatment"
+                        {% if patient.treatment_status == 'Under Treatment' %}selected{% endif %}>
+                        Under Treatment
+                    </option>
+
+                    <option value="Discharged"
+                        {% if patient.treatment_status == 'Discharged' %}selected{% endif %}>
+                        Discharged
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <h3>Patient Vital Signs</h3>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Heart Rate (BPM)</label>
+                <input type="number" name="heart_rate"
+                       min="1" max="300" step="0.1"
+                       placeholder="e.g. 75">
+            </div>
+
+            <div class="form-group">
+                <label>Systolic Blood Pressure</label>
+                <input type="number" name="systolic_bp"
+                       min="1" max="300"
+                       placeholder="e.g. 120">
+            </div>
+
+            <div class="form-group">
+                <label>Diastolic Blood Pressure</label>
+                <input type="number" name="diastolic_bp"
+                       min="1" max="200"
+                       placeholder="e.g. 80">
+            </div>
+
+            <div class="form-group">
+                <label>Temperature (°C)</label>
+                <input type="number" name="temperature"
+                       min="25" max="45" step="0.1"
+                       placeholder="e.g. 37">
+            </div>
+
+            <div class="form-group">
+                <label>SpO₂ (%)</label>
+                <input type="number" name="spo2"
+                       min="0" max="100" step="0.1"
+                       placeholder="e.g. 98">
+            </div>
+
+            <div class="form-group">
+                <label>Respiratory Rate (per minute)</label>
+                <input type="number" name="respiratory_rate"
+                       min="1" max="100" step="0.1"
+                       placeholder="Enter respiratory rate">
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label>Treatment Notes</label>
+            <textarea name="treatment_notes"
+                      rows="4"
+                      placeholder="Enter treatment observations and details">{{ patient.treatment_notes or '' }}</textarea>
+        </div>
+
+        <button type="submit">
+            Save Medical Update
+        </button>
+
+    </form>
+
+</section>
+
+          
+
+
+
+    <section class="panel">
+
+        <h2>Previous Health Updates</h2>
+
+        {% for update in health_updates %}
+
+            <div class="history-item">
+
+                <strong>
+                    Recorded: {{ update.recorded_at }}
+                </strong>
+
+                <p>
+                    Heart Rate: {{ update.heart_rate or 'N/A' }} BPM
+                </p>
+
+                <p>
+                    Blood Pressure:
+                    {{ update.systolic_bp or 'N/A' }}/{{ update.diastolic_bp or 'N/A' }}
+                </p>
+
+                <p>
+                    Temperature: {{ update.temperature or 'N/A' }}
+                </p>
+
+                <p>
+                    SpO₂: {{ update.spo2 or 'N/A' }}%
+                </p>
+
+                <p>
+                    Respiratory Rate:
+                    {{ update.respiratory_rate or 'N/A' }}
+                </p>
+
+                <p>
+                    Condition: {{ update.health_condition or 'N/A' }}
+                </p>
+
+                <p>
+                    Notes: {{ update.treatment_notes or 'No notes' }}
+                </p>
+
+            </div>
+
+        {% else %}
+
+            <p class="empty">
+                No previous health updates have been recorded.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+<!-- PATIENT ASSIGNMENT HISTORY -->
+<section class="panel">
+
+    <h2>Patient Assignment History</h2>
+
+    {% for record in assignment_history %}
+
+    <div class="history-item">
+
+        <strong>Changed on: {{ record.changed_at }}</strong>
+
+        <p>
+            <strong>Previous Medical Team:</strong>
+            {{ record.old_team_name or 'Not Assigned' }}
+        </p>
+
+        <p>
+            <strong>New Medical Team:</strong>
+            {{ record.new_team_name or 'Not Assigned' }}
+        </p>
+
+        <p>
+            <strong>Previous Medical Camp:</strong>
+            {{ record.old_camp_name or 'Not Assigned' }}
+        </p>
+
+        <p>
+            <strong>New Medical Camp:</strong>
+            {{ record.new_camp_name or 'Not Assigned' }}
+        </p>
+
+        <p>
+            <strong>Updated By:</strong>
+            {{ record.changed_by_name or 'Unknown' }}
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty">
+        No assignment changes have been recorded yet.
+    </p>
+
+    {% endfor %}
+
+</section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+
+{% block title %}Operator Profile | ReliefNet{% endblock %}
+
+{% block extra_head %}
+<style>
+  .profile-workspace {
+    padding: 32px 0 64px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Profile Header Card */
+  .profile-header-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .profile-header-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent-main), var(--accent-violet));
+  }
+
+  .profile-identity {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .avatar-badge {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    background: #090e1a;
+    border: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--accent-main);
+    box-shadow: 0 0 16px rgba(56, 189, 248, 0.15);
+  }
+
+  .identity-meta h1 {
+    font-size: 1.45rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.3px;
+    margin-bottom: 4px;
+  }
+
+  .identity-role {
+    font-size: 0.86rem;
+    color: var(--accent-light);
+    font-family: ui-monospace, Consolas, monospace;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .role-indicator {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--accent-main);
+    box-shadow: 0 0 8px var(--accent-main);
+  }
+
+  .badge-sector {
+    font-family: ui-monospace, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(129, 140, 248, 0.14);
+    color: #c7d2fe;
+    border: 1px solid rgba(129, 140, 248, 0.35);
+  }
+
+  /* Two Column Layout */
+  .profile-grid {
+    display: grid;
+    grid-template-columns: 1.8fr 1.2fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .profile-panel {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    margin-bottom: 24px;
+  }
+
+  .profile-panel:last-child {
+    margin-bottom: 0;
+  }
+
+  .panel-header-strip {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-muted);
+  }
+
+  .panel-header-strip h2 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: -0.2px;
+  }
+
+  .tag-label {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--accent-main);
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* Details Grid */
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+
+  .data-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .data-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .data-value {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .data-value-mono {
+    font-family: ui-monospace, Consolas, monospace;
+    color: var(--accent-light);
+  }
+
+  /* Access & Responsibilities Cards */
+  .duty-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .duty-item {
+    background: #090e1a;
+    border: 1px solid var(--border-muted);
+    border-left: 3px solid var(--accent-violet);
+    border-radius: 6px;
+    padding: 12px 14px;
+  }
+
+  .duty-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+
+  .duty-title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .duty-status {
+    font-family: ui-monospace, monospace;
+    font-size: 0.72rem;
+    color: var(--accent-main);
+  }
+
+  .duty-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  /* Form & Settings Elements */
+  .settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .form-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-row label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+  }
+
+  .input-control {
+    background-color: var(--bg-canvas);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 9px 12px;
+    font-size: 0.9rem;
+    color: var(--text-main);
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .input-control:focus {
+    border-color: var(--accent-main);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+  }
+
+  .input-control:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .btn-save {
+    background-color: var(--accent-main);
+    border: 1px solid var(--accent-main);
+    color: #082f49;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    align-self: flex-start;
+  }
+
+  .btn-save:hover {
+    background-color: var(--accent-hover);
+  }
+
+  /* Activity Audit Log */
+  .audit-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .audit-entry {
+    display: flex;
+    gap: 12px;
+    font-size: 0.82rem;
+    border-bottom: 1px solid var(--border-muted);
+    padding-bottom: 10px;
+  }
+
+  .audit-entry:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .audit-time {
+    font-family: ui-monospace, monospace;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .audit-action {
+    color: var(--text-main);
+  }
+
+  .audit-target {
+    color: var(--accent-light);
+    font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .profile-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="profile-workspace">
+  <div class="container">
+
+    <!-- Profile Header Strip -->
+    <section class="profile-header-card">
+      <div class="profile-identity">
+        <div class="avatar-badge">
+          {{ user.name[:2]|upper if user and user.name else 'TC' }}
+        </div>
+        <div class="identity-meta">
+          <h1>{{ user.name if user and user.name else 'Command Operator' }}</h1>
+          <div class="identity-role">
+            <span class="role-indicator"></span>
+            <span>ROLE: {{ user.role|upper if user and user.role else 'INCIDENT_COORDINATOR' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <span class="badge-sector">SECTOR_ASSIGNMENT: NORTH_DEHRADUN</span>
+      </div>
+    </section>
+
+    <!-- Main Workspace Split -->
+    <div class="profile-grid">
+
+      <!-- Left Column: Credentials & Security Settings -->
+      <div>
+        <section class="profile-panel">
+          <div class="panel-header-strip">
+            <h2>Officer Credentials & Station</h2>
+            <span class="tag-label">VERIFIED_NODE</span>
+          </div>
+
+          <div class="data-grid">
+            <div class="data-field">
+              <span class="data-label">Callsign / Operator ID</span>
+              <span class="data-value data-value-mono">{{ user.operator_id if user and user.operator_id else 'OP-9041-A' }}</span>
+            </div>
+            <div class="data-field">
+              <span class="data-label">Email Handle</span>
+              <span class="data-value">{{ user.email if user and user.email else 'coordinator@reliefnet.org' }}</span>
+            </div>
+            <div class="data-field">
+              <span class="data-label">Primary Logistics Base</span>
+              <span class="data-value">Depot Central (Chakrata Rd)</span>
+            </div>
+            <div class="data-field">
+              <span class="data-label">Clearance Tier</span>
+              <span class="data-value data-value-mono">TIER-2 (DISPATCH_LEAD)</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="profile-panel">
+          <div class="panel-header-strip">
+            <h2>Account Preferences & Node Key</h2>
+            <span class="tag-label">CONFIG</span>
+          </div>
+
+          <form class="settings-form" action="/profile/update" method="POST">
+            <div class="form-row">
+              <label for="displayName">Display Name</label>
+              <input 
+                type="text" 
+                id="displayName" 
+                name="display_name" 
+                class="input-control" 
+                value="{{ user.name if user and user.name else 'Command Operator' }}"
+              >
+            </div>
+
+            <div class="form-row">
+              <label for="contactRadio">Field Radio Freq / Relay Phone</label>
+              <input 
+                type="text" 
+                id="contactRadio" 
+                name="contact_radio" 
+                class="input-control" 
+                value="{{ user.radio if user and user.radio else '433.920 MHz // +91-135-2401' }}"
+              >
+            </div>
+
+            <div class="form-row">
+              <label for="passcode">Authentication Passcode</label>
+              <input 
+                type="password" 
+                id="passcode" 
+                name="password" 
+                class="input-control" 
+                placeholder="Leave blank to preserve current credentials"
+              >
+            </div>
+
+            <button type="submit" class="btn-save">Save Profile Details</button>
+          </form>
+        </section>
+      </div>
+
+      <!-- Right Column: Operational Scope & Audit Trail -->
+      <div>
+        <section class="profile-panel">
+          <div class="panel-header-strip">
+            <h2>Sector Responsibilities</h2>
+            <span class="tag-label">TRIAGE_ZONES</span>
+          </div>
+
+          <div class="duty-list">
+            <div class="duty-item">
+              <div class="duty-header">
+                <span class="duty-title">Sector 4A &mdash; Prem Nagar</span>
+                <span class="duty-status">PRIMARY</span>
+              </div>
+              <div class="duty-desc">
+                High-water runoff monitoring, drinking water routing, and convoy approval.
+              </div>
+            </div>
+
+            <div class="duty-item">
+              <div class="duty-header">
+                <span class="duty-title">Sector 2B &mdash; Rajpur Belt</span>
+                <span class="duty-status">BACKUP</span>
+              </div>
+              <div class="duty-desc">
+                Power substation outage telemetry and clinical pack distribution.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="profile-panel">
+          <div class="panel-header-strip">
+            <h2>Action Audit History</h2>
+            <span class="tag-label">IMMUTABLE_LOG</span>
+          </div>
+
+          <div class="audit-timeline">
+            <div class="audit-entry">
+              <span class="audit-time">18:42</span>
+              <div class="audit-action">
+                Authorized dispatch convoy <span class="audit-target">ECHO-4</span> to Sector 4A.
+              </div>
+            </div>
+
+            <div class="audit-entry">
+              <span class="audit-time">16:15</span>
+              <div class="audit-action">
+                Adjusted Dijkstra penalty cost for <span class="audit-target">Chakrata Corridor</span>.
+              </div>
+            </div>
+
+            <div class="audit-entry">
+              <span class="audit-time">13:05</span>
+              <div class="audit-action">
+                Resolved incident report <span class="audit-target">INC-8821</span> (Power Cell Restored).
+              </div>
+            </div>
+
+            <div class="audit-entry">
+              <span class="audit-time">09:30</span>
+              <div class="audit-action">
+                System authenticated via node <span class="audit-target">SECURE_PORT_0443</span>.
+              </div>
+            </div>
+
+            {% if audit_logs %}
+              {% for log in audit_logs %}
+              <div class="audit-entry">
+                <span class="audit-time">{{ log.created_at[11:16] if log.created_at and log.created_at|length >= 16 else (log.created_at or '12:00') }}</span>
+                <div class="audit-action">
+                  {{ log.action_text }} <span class="audit-target">{{ log.target_entity }}</span>.
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <div class="audit-entry">
+                <span class="audit-time">--:--</span>
+                <div class="audit-action">No audit logs recorded for this operator.</div>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+
+    </div>
+
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,557 @@
+
+{% extends "base.html" %}
+
+{% block title %}Resource Manager Dashboard | ReliefNet{% endblock %}
+
+{% block extra_head %}
+
+<style>
+
+/* =====================================
+   RESOURCE MANAGER DASHBOARD
+===================================== */
+
+.resource-dashboard {
+    width: 100%;
+    padding: 35px 0 60px;
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+}
+
+.resource-container {
+    width: calc(100% - 48px);
+    max-width: 1400px;
+    margin: auto;
+    box-sizing: border-box;
+}
+
+/* HEADER */
+
+.resource-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.resource-header h1 {
+    color: #ffffff;
+    font-size: 1.8rem;
+    font-weight: 800;
+    margin: 0;
+}
+
+.resource-header p {
+    color: #94a3b8;
+    margin-top: 10px;
+    font-size: 0.95rem;
+}
+
+.resource-badge {
+    background: #082f49;
+    color: #38bdf8;
+    border: 1px solid #075985;
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.8rem;
+    font-weight: 750;
+}
+
+/* ACTION BUTTONS */
+
+.resource-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.resource-btn {
+    display: inline-block;
+    padding: 12px 19px;
+    background: #172238;
+    border: 1px solid #263449;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    transition: 0.2s;
+}
+
+.resource-btn:hover {
+    border-color: #38bdf8;
+    background: #1e293b;
+}
+
+.resource-btn.primary {
+    background: linear-gradient(135deg, #22d3ee, #0ea5e9);
+    color: #031525;
+    border: none;
+}
+
+.resource-btn.primary:hover {
+    background: #38bdf8;
+}
+
+/* STATISTICS */
+
+.resource-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.resource-stat-card {
+    background: #0c1424;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.resource-stat-label {
+    color: #94a3b8;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+}
+
+.resource-stat-value {
+    color: #ffffff;
+    font-size: 2.2rem;
+    font-weight: 850;
+    margin-top: 12px;
+}
+
+.resource-stat-card.available .resource-stat-value {
+    color: #00d69a;
+}
+
+.resource-stat-card.allocated .resource-stat-value {
+    color: #38bdf8;
+}
+
+.resource-stat-card.categories .resource-stat-value {
+    color: #a78bfa;
+}
+
+/* MAIN PANELS */
+
+.resource-panel {
+    width: 100%;
+    background: #0c1424;
+    border: 1px solid #263449;
+    border-radius: 14px;
+    padding: 25px;
+    margin-bottom: 28px;
+    box-sizing: border-box;
+}
+
+.resource-panel h2 {
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 800;
+    margin: 0 0 10px;
+}
+
+.resource-description {
+    color: #94a3b8;
+    font-size: 0.88rem;
+    margin-bottom: 24px;
+}
+
+/* QUICK ACCESS */
+
+.resource-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.resource-quick-card {
+    background: #101b2c;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    padding: 25px;
+    text-align: center;
+    transition: 0.2s;
+    box-sizing: border-box;
+}
+
+.resource-quick-card:hover {
+    border-color: #0ea5e9;
+    transform: translateY(-3px);
+}
+
+.resource-icon {
+    font-size: 34px;
+    margin-bottom: 15px;
+}
+
+.resource-quick-card h3 {
+    color: #ffffff;
+    font-size: 1rem;
+    margin-bottom: 12px;
+}
+
+.resource-quick-card p {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    min-height: 45px;
+}
+
+/* INFORMATION GRID */
+
+.resource-info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.resource-info-card {
+    background: #101b2c;
+    border: 1px solid #263449;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.resource-info-card strong {
+    display: block;
+    color: #38bdf8;
+    margin-bottom: 9px;
+}
+
+.resource-info-card p {
+    color: #aab6c5;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    margin: 0;
+}
+
+/* FOOTER */
+
+.resource-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+
+    .resource-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .resource-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .resource-container {
+        width: calc(100% - 24px);
+    }
+
+    .resource-header h1 {
+        font-size: 1.4rem;
+    }
+
+    .resource-stats,
+    .resource-quick-grid,
+    .resource-info-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .resource-panel {
+        padding: 16px;
+    }
+
+    .resource-actions {
+        flex-direction: column;
+    }
+
+    .resource-btn {
+        text-align: center;
+    }
+}
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<main class="resource-dashboard">
+
+<div class="resource-container">
+
+    <!-- HEADER -->
+
+    <section class="resource-header">
+
+        <div>
+
+            <h1>ReliefNet Resource Command Center</h1>
+
+            <p>
+                Manage emergency supplies, monitor inventory
+                and coordinate resource distribution.
+            </p>
+
+        </div>
+
+        <div class="resource-badge">
+            RESOURCE MANAGER ACCESS
+        </div>
+
+    </section>
+
+
+    <!-- QUICK ACTIONS -->
+
+    <section class="resource-actions">
+
+        <a href="{{ url_for('resource_report') }}"
+           class="resource-btn primary">
+            Resource Inventory →
+        </a>
+
+        <a href="{{ url_for('resources_view') }}"
+            class="resource-btn">
+            Manage Stock →
+            </a>
+
+        <a href="{{ url_for('allocations') }}"
+           class="resource-btn">
+            View Allocations
+        </a>
+
+    </section>
+
+
+    <!-- STATISTICS -->
+
+    <section class="resource-stats">
+
+        <div class="resource-stat-card available">
+
+            <div class="resource-stat-label">
+                Available Resources
+            </div>
+
+            <div class="resource-stat-value">
+                {{ available_resources | default(0) }}
+            </div>
+
+        </div>
+
+
+        <div class="resource-stat-card allocated">
+
+            <div class="resource-stat-label">
+                Allocated Resources
+            </div>
+
+            <div class="resource-stat-value">
+                {{ allocated_resources | default(0) }}
+            </div>
+
+        </div>
+
+
+        <div class="resource-stat-card categories">
+
+            <div class="resource-stat-label">
+                Resource Categories
+            </div>
+
+            <div class="resource-stat-value">
+                {{ resource_categories | default(0) }}
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESOURCE MANAGEMENT -->
+
+    <section class="resource-panel">
+
+        <h2>Resource Management Operations</h2>
+
+        <p class="resource-description">
+            Access the tools required to manage and distribute
+            emergency resources efficiently.
+        </p>
+
+        <div class="resource-quick-grid">
+
+            <div class="resource-quick-card">
+
+                <div class="resource-icon">📦</div>
+
+                <h3>Resource Inventory</h3>
+
+                <p>
+                    Monitor available stock, resource quantities
+                    and inventory information.
+                </p>
+
+                <a href="{{ url_for('resource_report') }}"
+                   class="resource-btn">
+                    View Inventory →
+                </a>
+
+            </div>
+
+
+            <div class="resource-quick-card">
+
+                <div class="resource-icon">⚙️</div>
+
+                <h3>Manage Resources</h3>
+
+                <p>
+                    Add new resources, update stock quantities
+                    and maintain resource records.
+                </p>
+
+                <a href="{{ url_for('resources_view') }}"
+                    class="resource-btn">
+                    Manage Stock →
+                </a>
+
+            </div>
+
+
+            <div class="resource-quick-card">
+
+                <div class="resource-icon">🚚</div>
+
+                <h3>Resource Allocations</h3>
+
+                <p>
+                    Review resource allocations and monitor
+                    dispatched emergency supplies.
+                </p>
+
+                <a href="{{ url_for('allocations') }}"
+                   class="resource-btn">
+                    View Allocations →
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESOURCE MANAGEMENT GUIDELINES -->
+
+    <section class="resource-panel">
+
+        <h2>Resource Management Guidelines</h2>
+
+        <p class="resource-description">
+            Important responsibilities for resource management personnel.
+        </p>
+
+        <div class="resource-info-grid">
+
+            <div class="resource-info-card">
+
+                <strong>01. Inventory Monitoring</strong>
+
+                <p>
+                    Regularly check available stock and ensure
+                    that resource quantities are accurate.
+                </p>
+
+            </div>
+
+
+            <div class="resource-info-card">
+
+                <strong>02. Resource Allocation</strong>
+
+                <p>
+                    Coordinate resource distribution according
+                    to emergency requirements and priorities.
+                </p>
+
+            </div>
+
+
+            <div class="resource-info-card">
+
+                <strong>03. Stock Management</strong>
+
+                <p>
+                    Update inventory records whenever resources
+                    are received, reserved or distributed.
+                </p>
+
+            </div>
+
+
+            <div class="resource-info-card">
+
+                <strong>04. Emergency Coordination</strong>
+
+                <p>
+                    Coordinate with field responders and administrators
+                    to support emergency operations.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER -->
+
+    <section class="resource-panel">
+
+        <div class="resource-footer">
+
+            <div>
+
+                <h2>ReliefNet Resource Operations</h2>
+
+                <p style="color:#94a3b8;font-size:0.85rem;">
+                    Emergency inventory and resource coordination system.
+                </p>
+
+            </div>
+
+            <a href="{{ url_for('logout') }}"
+               class="resource-btn primary">
+                Log Out →
+            </a>
+
+        </div>
+
+    </section>
+
+</div>
+
+</main>
+
+{% endblock %}

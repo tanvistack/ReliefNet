@@ -1,0 +1,395 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | ReliefNet</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <style>
+    .auth-wrapper {
+      min-height: calc(100vh - 64px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 36px 32px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6),
+                  0 0 25px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    .auth-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(
+        90deg,
+        var(--accent-main),
+        var(--accent-violet)
+      );
+      border-radius: 12px 12px 0 0;
+    }
+
+    .auth-header {
+      margin-bottom: 28px;
+    }
+
+    .auth-header h1 {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .auth-header p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      letter-spacing: 0.3px;
+    }
+
+    .input-field {
+      width: 100%;
+      box-sizing: border-box;
+      background-color: var(--bg-canvas);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s ease,
+                  box-shadow 0.2s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--accent-main);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .input-field::placeholder {
+      color: var(--text-dim);
+    }
+
+    select.input-field {
+      cursor: pointer;
+    }
+
+    select.input-field option {
+      background: #101e32;
+      color: #ffffff;
+    }
+
+    .form-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      font-size: 0.85rem;
+      gap: 10px;
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .remember-me input {
+      accent-color: var(--accent-main);
+    }
+
+    .forgot-link {
+      color: var(--accent-main);
+    }
+
+    .forgot-link:hover {
+      color: var(--accent-light);
+      text-decoration: underline;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--accent-main);
+      border: 1px solid var(--accent-main);
+      color: #082f49;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .auth-footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-muted);
+      padding-top: 20px;
+    }
+
+    .auth-footer a {
+      color: var(--accent-main);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .auth-footer a:hover {
+      color: var(--accent-light);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .auth-card {
+        padding: 28px 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="tactical-background">
+    <div class="radar-rings">
+      <div class="compass-rose"></div>
+      <div class="radar-sweep"></div>
+    </div>
+  </div>
+
+  <div class="tactical-marker marker-top-left">
+    AUTH_PORT: 0443 // SECURE_ACCESS
+  </div>
+
+  <div class="tactical-marker marker-mid-right">
+    SYS_STATUS: ACTIVE
+  </div>
+
+  <div class="tactical-marker marker-bottom-left">
+    GRID_REF: 30.3165° N, 78.0322° E
+  </div>
+
+
+  <!-- Navigation -->
+
+  <header>
+    <div class="container nav-inner">
+
+      <a href="{{ url_for('index') }}" class="brand">
+
+        <div class="brand-badge">
+          <div class="brand-beacon-ring"></div>
+
+          <svg class="brand-icon"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="#38bdf8"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+
+            <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+            <path d="M2 17l10 5 10-5"></path>
+            <path d="M2 12l10 5 10-5"></path>
+
+          </svg>
+        </div>
+
+        <span class="brand-text">
+          Relief<span class="brand-accent">Net</span>
+        </span>
+
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="{{ url_for('index') }}">Home</a></li>
+        <li><a href="{{ url_for('index') }}#about">About</a></li>
+        <li><a href="{{ url_for('index') }}#operations">Operations</a></li>
+        <li><a href="{{ url_for('index') }}#features">Features</a></li>
+      </ul>
+
+      <div class="auth-buttons">
+        <a href="{{ url_for('signup') }}" class="btn-signup">
+          Sign Up
+        </a>
+      </div>
+
+    </div>
+  </header>
+
+
+  <!-- Login Form -->
+
+  <main class="auth-wrapper">
+
+    <div class="auth-card">
+
+      <div class="auth-header">
+
+        <h1>Command Login</h1>
+
+        <p>
+          Enter your credentials and select your registered role
+          to access the ReliefNet coordination system.
+        </p>
+
+      </div>
+
+
+      <form action="{{ url_for('login') }}" method="POST">
+
+        <!-- Email -->
+
+        <div class="form-group">
+
+          <label for="email">Work Email</label>
+
+          <input
+            type="email"
+            id="email"
+            name="email"
+            class="input-field"
+            placeholder="operator@reliefnet.org"
+            required
+            autocomplete="email"
+          >
+
+        </div>
+
+
+        <!-- Password -->
+
+        <div class="form-group">
+
+          <label for="password">Password</label>
+
+          <input
+            type="password"
+            id="password"
+            name="password"
+            class="input-field"
+            placeholder="Enter your password"
+            required
+            autocomplete="current-password"
+          >
+
+        </div>
+
+
+        <!-- Role Selection -->
+
+        <div class="form-group">
+
+          <label for="role">Select Your Role</label>
+
+          <select
+            id="role"
+            name="role"
+            class="input-field"
+            required
+          >
+
+            <option value="" disabled selected>
+              Choose your registered role
+            </option>
+
+            <option value="admin">Admin</option>
+
+            <option value="medical officer">
+              Medical Officer
+            </option>
+
+            <option value="field responder">
+              Field Responder
+            </option>
+
+            <option value="resource manager">
+              Resource Manager
+            </option>
+
+          </select>
+
+        </div>
+
+
+        <!-- Remember Me -->
+
+        <div class="form-meta">
+
+          <label class="remember-me">
+
+            <input type="checkbox" name="remember" value="1">
+
+            <span>Keep me logged in</span>
+
+          </label>
+
+          <a href="#" class="forgot-link">
+            Forgot password?
+          </a>
+
+        </div>
+
+
+        <!-- Submit -->
+
+        <button type="submit" class="btn-submit">
+          Authenticate
+        </button>
+
+      </form>
+
+
+      <!-- Footer -->
+
+      <div class="auth-footer">
+
+        Do not have an account?
+
+        <a href="{{ url_for('signup') }}">
+          Create an account
+        </a>
+
+      </div>
+
+    </div>
+
+  </main>
+
+</body>
+</html>

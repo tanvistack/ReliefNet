@@ -1,0 +1,380 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Camps | ReliefNet</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            padding: 28px;
+            background: #080f1d;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h1 { margin: 0 0 8px; color: #f8fafc; }
+        h2 { font-size: 19px; margin-top: 0; }
+
+        .subtitle, .muted { color: #94a3b8; font-size: 14px; }
+
+        a { color: #38bdf8; text-decoration: none; }
+
+        .panel {
+            background: #111c2e;
+            border: 1px solid #25354a;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 7px;
+            background: #080f1d;
+            border: 1px solid #334155;
+            color: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #38bdf8;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 7px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .add-btn, .save-btn {
+            background: #0369a1;
+            color: white;
+        }
+
+        .delete-btn {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+
+        .add-btn { margin-top: 18px; }
+
+        .flash {
+            padding: 13px 16px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+        }
+
+        .flash.success {
+            background: #123526;
+            color: #86efac;
+        }
+
+        .flash.warning {
+            background: #48220f;
+            color: #fbbf24;
+        }
+
+        .flash.error {
+            background: #451b20;
+            color: #fca5a5;
+        }
+
+        .camp-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .camp-card {
+            background: #0b1526;
+            border: 1px solid #293a52;
+            border-radius: 10px;
+            padding: 19px;
+        }
+
+        .camp-card h3 {
+            margin: 0 0 8px;
+            color: #f8fafc;
+        }
+
+        .camp-meta {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            background: #123526;
+            color: #86efac;
+            font-size: 12px;
+        }
+
+        .edit-form {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+            border-top: 1px solid #293a52;
+            padding-top: 17px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 13px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #94a3b8;
+            padding: 30px;
+        }
+
+        @media(max-width: 700px) {
+            body { padding: 14px; }
+            .form-grid, .camp-grid {
+                grid-template-columns: 1fr;
+            }
+            .panel { padding: 17px; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+        <div>
+            <h1>Medical Camps</h1>
+            <div class="subtitle">
+                ReliefNet | Emergency Medical Camp Coordination
+            </div>
+        </div>
+
+        {% if session.get('user_role', '').lower() == 'medical officer' %}
+            <a href="{{ url_for('medical_dashboard') }}">
+                ← Medical Dashboard
+            </a>
+        {% else %}
+            <a href="{{ url_for('dashboard') }}">
+                ← Admin Dashboard
+            </a>
+        {% endif %}
+    </header>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <!-- ADD CAMP: ADMIN ONLY -->
+    {% if can_manage %}
+    <section class="panel">
+
+        <h2>Register New Medical Camp</h2>
+
+        <form method="POST"
+              action="{{ url_for('add_medical_camp') }}">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Camp Name *</label>
+                    <input type="text"
+                           name="camp_name"
+                           placeholder="Example: Prem Nagar Medical Camp"
+                           required>
+                </div>
+
+                <div>
+                    <label>Area *</label>
+                    <input type="text"
+                           name="area"
+                           placeholder="Enter area name"
+                           required>
+                </div>
+
+                <div>
+                    <label>Camp Address</label>
+                    <input type="text"
+                           name="address"
+                           placeholder="Enter complete address">
+                </div>
+
+                <div>
+                    <label>Patient Capacity *</label>
+                    <input type="number"
+                           name="capacity"
+                           min="1"
+                           placeholder="Maximum patients"
+                           required>
+                </div>
+
+            </div>
+
+            <button type="submit" class="add-btn">
+                + Register Medical Camp
+            </button>
+
+        </form>
+    </section>
+    {% endif %}
+
+    <!-- CAMP LIST -->
+    <section class="panel">
+
+        <h2>Registered Medical Camps</h2>
+
+        <div class="camp-grid">
+
+            {% for camp in camps %}
+
+            <article class="camp-card">
+
+                <h3>{{ camp['camp_name'] }}</h3>
+
+                <span class="status">
+                    {{ camp['status'] }}
+                </span>
+
+                <div class="camp-meta">
+                    <div><strong>Camp ID:</strong> MC-{{ "%03d"|format(camp['id']) }}</div>
+                    <div><strong>Area:</strong> {{ camp['area'] }}</div>
+                    <div><strong>Address:</strong> {{ camp['address'] or 'Not provided' }}</div>
+                    <div><strong>Capacity:</strong> {{ camp['capacity'] }}</div>
+                    <div><strong>Current Patients:</strong> {{ camp['current_patients'] }}</div>
+                    <div><strong>Available Capacity:</strong>
+                        {{ [camp['capacity'] - camp['current_patients'], 0]|max }}
+                    </div>
+                </div>
+
+                {% if can_manage %}
+
+                <form class="edit-form"
+                      method="POST"
+                      action="{{ url_for('edit_medical_camp', camp_id=camp['id']) }}">
+
+                    <h3>Edit Camp Details</h3>
+
+                    <div>
+                        <label>Camp Name</label>
+                        <input type="text"
+                               name="camp_name"
+                               value="{{ camp['camp_name'] }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Area</label>
+                        <input type="text"
+                               name="area"
+                               value="{{ camp['area'] }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Address</label>
+                        <input type="text"
+                               name="address"
+                               value="{{ camp['address'] or '' }}">
+                    </div>
+
+                    <div>
+                        <label>Capacity</label>
+                        <input type="number"
+                               name="capacity"
+                               min="1"
+                               value="{{ camp['capacity'] }}"
+                               required>
+                    </div>
+
+                    <div>
+                        <label>Camp Status</label>
+                        <select name="status">
+                            {% for s in ['Active', 'Full', 'Inactive'] %}
+                                <option value="{{ s }}"
+                                    {% if camp['status'] == s %}selected{% endif %}>
+                                    {{ s }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button class="save-btn" type="submit">
+                        Save Changes
+                    </button>
+
+                </form>
+
+                <div class="actions">
+                    <form method="POST"
+                          action="{{ url_for('delete_medical_camp', camp_id=camp['id']) }}"
+                          onsubmit="return confirm('Delete this medical camp?');">
+
+                        <button class="delete-btn" type="submit">
+                            Delete Camp
+                        </button>
+                    </form>
+                </div>
+
+                {% endif %}
+
+            </article>
+
+            {% else %}
+
+            <div class="empty">
+                No medical camps registered yet.
+            </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+</div>
+
+</body>
+</html>

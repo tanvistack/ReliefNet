@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resource Inventory | ReliefNet</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            min-height: 100vh;
+            background: #080f1d;
+            color: #e8f1ff;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            max-width: 1450px;
+            margin: auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .brand span,
+        h1 span {
+            color: #38bdf8;
+        }
+
+        .back-link {
+            padding: 11px 16px;
+            border: 1px solid #293b58;
+            border-radius: 8px;
+            color: #7dd3fc;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            border-color: #38bdf8;
+        }
+
+        .panel {
+            padding: clamp(18px, 3vw, 32px);
+            background: #111d37;
+            border: 1px solid #293b58;
+            border-radius: 15px;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(23px, 4vw, 32px);
+        }
+
+        .subtitle {
+            margin: 0 0 26px;
+            color: #94a8c4;
+            line-height: 1.7;
+        }
+
+        .table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 1050px;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 16px 13px;
+            border-bottom: 1px solid #293b58;
+            text-align: left;
+            white-space: nowrap;
+            font-size: 13px;
+        }
+
+        th {
+            background: #0a1426;
+            color: #7dd3fc;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            color: #dbeafe;
+        }
+
+        tbody tr:hover {
+            background: rgba(56, 189, 248, 0.05);
+        }
+
+        .resource-id {
+            color: #7dd3fc;
+            font-weight: 700;
+        }
+
+        .category {
+            color: #f8fafc;
+            font-weight: 600;
+        }
+
+        .resource-name {
+            font-weight: 500;
+        }
+
+        .quantity {
+            font-weight: 600;
+        }
+
+        .available-count {
+            color: #5eead4;
+            font-weight: 700;
+        }
+
+        .depot {
+            white-space: normal;
+            min-width: 145px;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 5px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .status-available {
+            color: #5eead4;
+            background: rgba(20, 184, 166, 0.12);
+        }
+
+        .status-low {
+            color: #fbbf24;
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        .status-out {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.12);
+        }
+
+        .empty {
+            padding: 35px 15px;
+            text-align: center;
+            color: #94a8c4;
+        }
+
+        .footer {
+            margin-top: 24px;
+            color: #64748b;
+            text-align: center;
+            font-size: 11px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .panel {
+                padding: 18px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <header class="topbar">
+        <div class="brand">RELIEF<span>NET</span></div>
+
+        <a href="{{ url_for('dashboard') }}" class="back-link">
+            &larr; Back to Dashboard
+        </a>
+    </header>
+
+    <main class="panel">
+
+        <h1>Resource <span>Inventory</span></h1>
+
+        <p class="subtitle">
+            Monitor emergency resources, stock quantities,
+            assignments, and storage locations across ReliefNet.
+        </p>
+               
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Category</th>
+                <th>Resource Name</th>
+                <th>Total Stock</th>
+                <th>Assigned</th>
+                <th>Available</th>
+                <th>Location</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for item in resources %}
+            <tr>
+                <td class="resource-id">
+                    {{ item['resource_id'] }}
+                </td>
+
+                <td class="category">
+                    {{ item['category'] }}
+                </td>
+
+                <td>{{ item['resource_name'] }}</td>
+
+                <td>{{ item['total_stock'] }}</td>
+
+                <td>{{ item['assigned_qty'] }}</td>
+
+                <td class="available-count">
+                    {{ item['available_qty'] }}
+                </td>
+
+                <td>{{ item['location'] }}</td>
+
+                <td>
+                    {% if item['status'] == 'Available' %}
+                        <span class="status status-available">
+                            Available
+                        </span>
+                    {% elif item['status'] == 'Low Stock' %}
+                        <span class="status status-low">
+                            Low Stock
+                        </span>
+                    {% else %}
+                        <span class="status status-out">
+                            Out of Stock
+                        </span>
+                    {% endif %}
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="8" class="empty">
+                    No resources have been added yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+    </main>
+
+    <footer class="footer">
+        RELIEFNET // RESOURCE COORDINATION &amp; INVENTORY
+    </footer>
+
+</div>
+</body>
+</html>
