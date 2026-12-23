@@ -1,0 +1,492 @@
+
+{% extends "base.html" %}
+
+{% block title %}Staff Management | ReliefNet{% endblock %}
+
+{% block extra_head %}
+<style>
+/* MAIN PAGE */
+.staff-page {
+    padding: 30px 0 60px;
+}
+
+.staff-container {
+    max-width: 1200px;
+    width: 92%;
+    margin: auto;
+}
+
+/* BACK BUTTON */
+.back-link {
+    display: inline-block;
+    color: #60a5fa;
+    text-decoration: none;
+    margin-bottom: 25px;
+    font-weight: 600;
+}
+
+.back-link:hover {
+    color: #93c5fd;
+}
+
+/* PAGE HEADING */
+.staff-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 25px;
+}
+
+.staff-heading h1 {
+    color: #fff;
+    font-size: 1.8rem;
+    margin: 0;
+}
+
+.staff-heading p {
+    color: #9ca3af;
+    margin-top: 8px;
+}
+
+.admin-label {
+    background: #06351f;
+    color: #4ade80;
+    padding: 10px 17px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* PANELS */
+.staff-panel {
+    background: #101827;
+    border: 1px solid #293548;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 25px;
+}
+
+.staff-panel h2 {
+    color: #fff;
+    font-size: 1.2rem;
+    margin: 0 0 8px;
+}
+
+.staff-panel > p {
+    color: #94a3b8;
+    font-size: 14px;
+    margin-bottom: 18px;
+}
+
+/* REGISTRATION FORM */
+.add-staff-form {
+    margin-top: 22px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.form-grid label {
+    display: block;
+    color: #cbd5e1;
+    margin-bottom: 8px;
+    font-size: 13px;
+}
+
+.form-grid input,
+.form-grid select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    background: #0b1220;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: white;
+    outline: none;
+}
+
+.form-grid input:focus,
+.form-grid select:focus {
+    border-color: #22c1ee;
+}
+
+/* BUTTON GROUPS */
+.staff-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+    white-space: nowrap;
+}
+
+.add-staff-btn {
+    margin-top: 23px;
+    background: #00b982;
+    color: #06131a;
+}
+
+.add-staff-btn:hover,
+.save-btn:hover {
+    background: #00dfa0;
+    transform: translateY(-1px);
+}
+
+/* TABLE */
+.staff-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.staff-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: collapse;
+}
+
+.staff-table th {
+    text-align: left;
+    color: #94a3b8;
+    font-size: 12px;
+    text-transform: uppercase;
+    padding: 15px 12px;
+    border-bottom: 1px solid #293548;
+    white-space: nowrap;
+}
+
+.staff-table td {
+    padding: 16px 12px;
+    color: #e2e8f0;
+    border-bottom: 1px solid #293548;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.staff-table tr:last-child td {
+    border-bottom: none;
+}
+
+.staff-name {
+    color: #fff;
+    font-weight: 700;
+}
+
+.sector-badge {
+    display: inline-block;
+    padding: 8px 11px;
+    background: rgba(0, 214, 154, 0.08);
+    border: 1px solid rgba(0, 214, 154, 0.25);
+    border-radius: 8px;
+    color: #d8f5ec;
+    white-space: nowrap;
+}
+
+.account-status {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    background: #06351f;
+    color: #4ade80;
+    font-size: 12px;
+}
+
+/* ACTION COLUMN */
+.location-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 270px;
+}
+
+.location-form input {
+    width: 180px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px;
+    border: 1px solid #334155;
+    border-radius: 7px;
+    background: #0b1220;
+    color: white;
+    outline: none;
+}
+
+.location-form input:focus {
+    border-color: #00d69a;
+}
+
+.location-form input::placeholder {
+    color: #718096;
+}
+
+.save-btn {
+    background: #00b982;
+    color: #06131a;
+    padding: 10px 15px;
+}
+
+.empty-staff {
+    text-align: center;
+    padding: 30px !important;
+    color: #94a3b8 !important;
+}
+
+.staff-total {
+    color: #94a3b8;
+    margin-top: 18px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+/* RESPONSIVE */
+@media(max-width: 650px) {
+    .staff-page {
+        padding-top: 20px;
+    }
+
+    .staff-heading {
+        align-items: flex-start;
+    }
+
+    .staff-heading h1 {
+        font-size: 1.45rem;
+    }
+
+    .staff-panel {
+        padding: 15px;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-label {
+        font-size: 11px;
+    }
+}
+</style>
+{% endblock %}
+
+
+{% block content %}
+
+<main class="staff-page">
+<div class="container staff-container">
+
+    <!-- BACK NAVIGATION -->
+    <a href="{{ url_for('dashboard') }}" class="back-link">
+        ← Back to Admin Dashboard
+    </a>
+
+    <!-- PAGE HEADING -->
+    <div class="staff-heading">
+        <div>
+            <h1>Staff Management</h1>
+            <p>Manage registered ReliefNet personnel and account access.</p>
+        </div>
+
+        <span class="admin-label">
+            ADMINISTRATOR ACCESS
+        </span>
+    </div>
+
+
+    <!-- REGISTER NEW STAFF -->
+    <section class="staff-panel" id="add-staff">
+
+        <h2>➕ Register New Staff</h2>
+        <p>Create an account for a ReliefNet staff member.</p>
+
+        <form method="POST"
+              action="{{ url_for('admin_add_staff') }}"
+              class="add-staff-form">
+
+            <div class="form-grid">
+
+                <div>
+                    <label>Full Name *</label>
+                    <input type="text"
+                           name="name"
+                           placeholder="Enter full name"
+                           required>
+                </div>
+
+                <div>
+                    <label>Email Address *</label>
+                    <input type="email"
+                           name="email"
+                           placeholder="Enter email address"
+                           required>
+                </div>
+
+                <div>
+                    <label>Staff Role *</label>
+                    <select name="role" required>
+                        <option value="">Select Staff Role</option>
+                        <option value="Medical Officer">Medical Officer</option>
+                        <option value="Field Responder">Field Responder</option>
+                        <option value="Resource Manager">Resource Manager</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Assigned Location</label>
+                    <input type="text"
+                           name="assigned_location"
+                           placeholder="Enter actual address">
+                </div>
+
+                
+               
+
+            </div>
+
+            <button type="submit" class="staff-btn add-staff-btn">
+                Register Staff Member →
+            </button>
+
+        </form>
+    </section>
+
+
+    <!-- STAFF TABLE MACRO -->
+    {% macro staff_section(title, description, role_name, empty_message) %}
+
+        {% set counter = namespace(value=0) %}
+
+        <section class="staff-panel">
+
+            <h2>{{ title }}</h2>
+            <p>{{ description }}</p>
+
+            <div class="staff-table-wrap">
+
+                <table class="staff-table">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Operator ID</th>
+                            <th>Assigned Location</th>
+                            <th>Account Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for person in staff %}
+
+                            {% if person['role']|lower|replace('_', ' ')|trim == role_name|lower %}
+
+                                {% set counter.value = counter.value + 1 %}
+
+                                <tr>
+
+                                    <td class="staff-name">
+                                        {{ person['name'] }}
+                                    </td>
+
+                                    <td>{{ person['email'] }}</td>
+
+                                    <td>{{ person['operator_id'] }}</td>
+
+                                    <td>
+                                        <span class="sector-badge">
+                                            📍 {{ person['assigned_location'] or 'Location Not Assigned' }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+                                        <span class="account-status">
+                                            {{ person['account_status'] or 'Active' }}
+                                        </span>
+                                    </td>
+
+                                    <td>
+
+                                        <form method="POST"
+                                              action="{{ url_for('update_staff_location', staff_id=person['id']) }}"
+                                              class="location-form">
+
+                                            <input type="text"
+                                                   name="assigned_location"
+                                                   placeholder="Enter location"
+                                                   value="{{ person['assigned_location'] or '' }}"
+                                                   required>
+
+                                            <button type="submit"
+                                                    class="staff-btn save-btn">
+                                                Save
+                                            </button>
+
+                                        </form>
+
+                                    </td>
+
+                                </tr>
+
+                            {% endif %}
+
+                        {% endfor %}
+
+                        {% if counter.value == 0 %}
+                            <tr>
+                                <td colspan="6" class="empty-staff">
+                                    {{ empty_message }}
+                                </td>
+                            </tr>
+                        {% endif %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <p class="staff-total">
+                Total {{ title }}: {{ counter.value }}
+            </p>
+
+        </section>
+
+    {% endmacro %}
+
+
+    <!-- MEDICAL OFFICERS -->
+    {{ staff_section(
+        '🩺 Medical Officers',
+        'Medical personnel registered in ReliefNet',
+        'Medical Officer',
+        'No Medical Officers registered.'
+    ) }}
+
+
+    <!-- FIELD RESPONDERS -->
+    {{ staff_section(
+        '🚑 Field Responders',
+        'Emergency response personnel registered in ReliefNet',
+        'Field Responder',
+        'No Field Responders registered.'
+    ) }}
+
+
+    <!-- RESOURCE MANAGERS -->
+    {{ staff_section(
+        '📦 Resource Managers',
+        'Resource management personnel registered in ReliefNet',
+        'Resource Manager',
+        'No Resource Managers registered.'
+    ) }}
+
+</div>
+</main>
+
+{% endblock %}
