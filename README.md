@@ -97,6 +97,13 @@ ReliefNet/
 └── requirements.txt         # Project dependencies
 ```
 
+## 📌 Important Project Files
+
+- [Application Code](app.py)
+- [Database Schema](schema.sql)
+- [Database Manager](db.py)
+- [Requirements](requirements.txt)
+- [Output of ReliefNet](output_reliefnet.pdf)
 
 ## 🌍 Project Goal
 
