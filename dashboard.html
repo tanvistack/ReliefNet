@@ -1,0 +1,863 @@
+{% extends "base.html" %}
+{% block title %}Emergency Command Center | ReliefNet{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+    .dashboard-wrapper {
+        padding: 32px 0 64px;
+        position: relative;
+        z-index: 2;
+    }
+
+
+    .command-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 16px;
+        margin-bottom: 24px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-color);
+    }
+
+
+    .command-title h1 {
+        font-size: 1.6rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: -0.4px;
+        margin: 0;
+    }
+
+    .command-title p {
+        font-size: 0.88rem;
+        color: var(--text-muted);
+        margin-top: 8px;
+    }
+
+
+    .action-deck {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        margin-left: auto;
+    }
+
+
+
+    .stats-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+        width: 100%;
+        margin: 24px 0 28px;
+    }
+
+    .stats-row .stat-card {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 650px) {
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+    }
+
+
+    .stat-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 20px;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .stat-label {
+        font-size: 0.76rem;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: var(--text-muted);
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        line-height: 1.2;
+    }
+
+    .panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 26px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .panel-heading {
+        font-size: 1.1rem;
+        font-weight: 750;
+        color: #ffffff;
+        margin-bottom: 7px;
+    }
+
+    .panel-description,
+    .muted {
+        font-size: 0.85rem;
+        color: var(--text-muted);
+    }
+
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        margin-top: 20px;
+    }
+
+    table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+    }
+
+    th,
+    td {
+        padding: 13px 11px;
+        border-bottom: 1px solid var(--border-color);
+        text-align: left;
+        vertical-align: top;
+        font-size: 0.84rem;
+    }
+
+    th {
+        color: var(--text-muted);
+        font-size: 0.73rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    td {
+        color: var(--text-main);
+    }
+
+    .request-name {
+        color: #ffffff;
+        font-weight: 700;
+        margin-bottom: 5px;
+    }
+
+    .status {
+        display: inline-block;
+        padding: 5px 8px;
+        border: 1px solid #475569;
+        border-radius: 5px;
+        background: #172238;
+        color: #e2e8f0;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }
+
+    .status.pending {
+        color: #fde68a;
+        border-color: #a16207;
+    }
+
+    .status.assigned {
+        color: #bae6fd;
+        border-color: #0284c7;
+    }
+
+    .status.resolved {
+        color: #bbf7d0;
+        border-color: #15803d;
+    }
+
+    .action-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 190px;
+    }
+
+    .action-form select,
+    .action-form input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 9px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        background: #0b1220;
+        color: #ffffff;
+        font-size: 0.82rem;
+    }
+
+    .small-button {
+        display: inline-block;
+        padding: 8px 11px;
+        border: 1px solid var(--border-color);
+        border-radius: 5px;
+        background: #172238;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 650;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .small-button:hover {
+        border-color: var(--accent-main);
+    }
+
+    .delete-button {
+        background: #35151b;
+        border-color: #7f1d1d;
+        color: #fecaca;
+    }
+
+    .empty-state {
+        padding: 28px;
+        margin-top: 18px;
+        border: 1px dashed var(--border-color);
+        border-radius: 8px;
+        color: var(--text-muted);
+        text-align: center;
+    }
+
+    /* FULL WIDTH EMERGENCY MAP */
+
+    .map-panel {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        grid-column: 1 / -1;
+        margin: 26px 0;
+    }
+
+    #emergency-map {
+        width: 100%;
+        height: 600px;
+        min-height: 500px;
+        margin-top: 20px;
+        border-radius: 10px;
+        border: 1px solid var(--border-color);
+        z-index: 1;
+        box-sizing: border-box;
+    }
+
+    @media (max-width: 650px) {
+        #emergency-map {
+            height: 420px;
+            min-height: 350px;
+        }
+    }
+
+    /* RELIEFNET STAFF DIRECTORY */
+
+    .staff-section {
+        background: #050505;
+        border: 1px solid #303030;
+        border-radius: 24px;
+        padding: 24px;
+        margin-bottom: 28px;
+    }
+
+    .staff-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .staff-header h2 {
+        color: #ffffff;
+        font-size: 1.35rem;
+        margin: 0;
+    }
+
+    .admin-badge {
+        background: #002b17;
+        color: #00d477;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .staff-description {
+        color: #aab4c5;
+        margin-bottom: 12px;
+    }
+
+    .staff-row {
+        border-bottom: 1px solid #202020;
+    }
+
+    .staff-row:last-child {
+        border-bottom: none;
+    }
+
+    .staff-row summary {
+        display: grid;
+        grid-template-columns: 48px 1fr auto;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 0;
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .staff-row summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .staff-icon {
+        font-size: 27px;
+    }
+
+    .staff-row h3 {
+        color: #ffffff;
+        font-size: 1.2rem;
+        margin: 0 0 7px;
+    }
+
+    .staff-subtitle {
+        color: #b8b8b8;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    .staff-view {
+        background: #001b30;
+        color: #3995ff;
+        padding: 7px 14px;
+        border-radius: 20px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .staff-list {
+        padding: 0 0 16px 64px;
+    }
+
+    .staff-member {
+        padding: 12px;
+        border-top: 1px solid #252525;
+    }
+
+    .staff-member strong {
+        color: #ffffff;
+    }
+
+    .staff-member p {
+        color: #aab4c5;
+        font-size: 0.85rem;
+        margin: 5px 0;
+    }
+
+    .staff-link {
+        display: inline-block;
+        margin: 12px 0;
+        color: #60a5fa;
+        text-decoration: none;
+    }
+
+    @media (max-width: 650px) {
+        .staff-section {
+            padding: 16px;
+        }
+
+        .staff-row summary {
+            grid-template-columns: 35px 1fr;
+            gap: 10px;
+        }
+
+        .staff-view {
+            grid-column: 2;
+            justify-self: start;
+        }
+
+        .staff-list {
+            padding-left: 0;
+        }
+    }
+
+    .staff-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .staff-category-grid {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 20px;
+        width: 100%;
+    }
+
+    .staff-category {
+        flex: 1;
+        min-width: 0;
+        box-sizing: border-box;
+        background: #101827;
+        border: 1px solid #263449;
+        border-radius: 14px;
+        padding: 22px;
+        text-align: center;
+    }
+
+    .staff-category-icon {
+        font-size: 28px;
+        margin-bottom: 10px;
+    }
+
+    .staff-category h3 {
+        font-size: 17px;
+        margin: 8px 0;
+    }
+
+    .staff-count {
+        font-size: 38px;
+        font-weight: 800;
+        color: #00d69a;
+        margin: 12px 0 5px;
+    }
+
+    .staff-category p {
+        color: #aab6c5;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .staff-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-top: 22px;
+        padding-top: 18px;
+        border-top: 1px solid #263449;
+    }
+
+    .staff-total {
+        font-size: 16px;
+    }
+
+    .staff-view-btn {
+        display: inline-block;
+        padding: 11px 20px;
+        border-radius: 8px;
+        background: #00b982;
+        color: #06131a;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .staff-view-btn:hover {
+        background: #00dfa0;
+    }
+
+    @media (max-width: 700px) {
+        .staff-category-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .staff-heading,
+        .staff-footer {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+
+    /* =====================================
+   RELIEFNET DASHBOARD DIMENSION FIX
+===================================== */
+
+    /* Expand main dashboard container */
+    .dashboard-wrapper {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .dashboard-wrapper>.container {
+        width: calc(100% - 48px);
+        max-width: 1400px;
+        margin-left: auto;
+        margin-right: auto;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    /* Expand all dashboard panels */
+    .dashboard-wrapper .panel {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    /* Staff monitoring section */
+    .dashboard-wrapper .staff-section {
+        width: 100%;
+        max-width: none;
+        box-sizing: border-box;
+        margin: 0 0 28px;
+    }
+
+    /* Staff cards */
+    .staff-category-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 20px;
+        width: 100%;
+    }
+
+    .staff-category {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+    }
+
+    /* Statistics cards */
+    .stats-row {
+        width: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* Emergency requests table */
+    .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .table-wrap table {
+        width: 100%;
+        min-width: 750px;
+    }
+
+    /* Emergency map */
+    #emergency-map {
+        width: 100%;
+        height: 600px;
+        box-sizing: border-box;
+    }
+
+    /* Responsive layout */
+    @media (max-width: 768px) {
+
+        .dashboard-wrapper>.container {
+            width: calc(100% - 24px);
+        }
+
+        .staff-category-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-row {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-wrapper .panel {
+            padding: 16px;
+        }
+
+        #emergency-map {
+            height: 400px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<main class="dashboard-wrapper">
+    <div class="container">
+
+        <!-- Dashboard Header -->
+        <div class="command-strip">
+            <div class="command-title">
+                <h1>ReliefNet Emergency Dashboard</h1>
+                <p>
+                    Manage real emergency requests and assign available resources.
+                </p>
+            </div>
+
+            <div class="action-deck">
+                <a href="{{ url_for('medical_dashboard') }}" class="small-button">
+                    Open Medical Dashboard →
+                </a>
+            </div>
+
+
+
+
+
+            <!-- Dashboard Summary: emergency reports and available resources only -->
+            <section class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-label">Pending Emergency Reports</div>
+                    <div class="stat-value">{{ emergency_count | default(0) }}</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-label">Resource Types Available</div>
+                    <div class="stat-value">{{ resource_count | default(0) }}</div>
+                </div>
+            </section>
+
+
+
+            <section class="panel">
+                <section class="staff-section" id="staff-monitoring">
+
+                    <div class="staff-heading">
+                        <div>
+                            <h2>ReliefNet Staff & Operations Monitoring</h2>
+                            <p>Monitor registered staff members and their assigned responsibilities.</p>
+                        </div>
+                        <span class="admin-badge">ADMIN ONLY</span>
+                    </div>
+
+                    <div class="staff-category-grid">
+
+                        <div class="staff-category">
+                            <div class="staff-category-icon">🩺</div>
+                            <h3>Medical Officers</h3>
+                            <div class="staff-count">{{ medical_officer_count }}</div>
+                            <p>Registered Medical Officers</p>
+                        </div>
+
+                        <div class="staff-category">
+                            <div class="staff-category-icon">🚑</div>
+                            <h3>Field Responders</h3>
+                            <div class="staff-count">{{ field_responder_count }}</div>
+                            <p>Registered Field Responders</p>
+                        </div>
+
+                        <div class="staff-category">
+                            <div class="staff-category-icon">📦</div>
+                            <h3>Resource Managers</h3>
+                            <div class="staff-count">{{ resource_manager_count }}</div>
+                            <p>Registered Resource Managers</p>
+                        </div>
+
+                    </div>
+
+                    <div class="staff-footer">
+                        <div class="staff-total">
+                            Total Registered Staff:
+                            <strong>{{ total_staff_count }}</strong>
+                        </div>
+
+                        <a href="{{ url_for('admin_staff_management') }}" class="staff-view-btn">
+                            Manage All Staff →
+                        </a>
+                    </div>
+
+                </section>
+
+
+
+
+                <div class="panel-heading">Emergency Requests</div>
+
+                <p class="panel-description">
+                    View all submitted emergency requests and open individual reports
+                    to review details and manage resources.
+                </p>
+
+                {% if emergency_requests %}
+                <div class="table-wrap">
+                    <table style="min-width: 750px;">
+                        <thead>
+                            <tr>
+                                <th>Request</th>
+                                <th>Emergency Type</th>
+                                <th>Location</th>
+                                <th>People Affected</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item in emergency_requests %}
+                            <tr>
+                                <td>
+                                    <div class="request-name">
+                                        #{{ item['id'] }} - {{ item['name'] }}
+                                    </div>
+                                    <div class="muted">
+                                        {{ item['created_at'] }}
+                                    </div>
+                                </td>
+
+                                <td>{{ item['emergency_type'] }}</td>
+                                <td>{{ item['location'] }}</td>
+                                <td>{{ item['people_affected'] }}</td>
+
+                                <td>
+                                    {% set current_status =
+                                    (item['status'] or 'Pending')|lower %}
+
+                                    <span class="status
+                            {{ 'assigned' if 'assigned' in current_status
+                            else ('resolved' if current_status == 'resolved'
+                            else 'pending') }}">
+                                        {{ item['status'] or 'Pending' }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a class="small-button" href="{{ url_for(
+                               'emergency_request_details',
+                               request_id=item['id']
+                           ) }}">
+                                        View Details →
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                <div class="empty-state">
+                    <h3>No Emergency Requests</h3>
+                    <p>New requests will appear here when users submit them.</p>
+                </div>
+                {% endif %}
+            </section>
+
+            <!-- Emergency Map -->
+            <section class="panel map-panel">
+
+                <div class="panel-heading">Emergency Locations Map</div>
+
+                <p class="panel-description">
+                    View the reported locations of emergency requests on the map.
+                </p>
+
+                <div id="emergency-map"></div>
+
+                <p class="map-note">
+                    Map markers depend on whether the submitted address can be found.
+                </p>
+
+            </section>
+
+        </div>
+</main>
+
+
+<!-- Leaflet Map Library -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", async function () {
+        const mapElement = document.getElementById("emergency-map");
+        if (!mapElement || typeof L === "undefined") return;
+
+        const map = L.map("emergency-map").setView([30.3165, 78.0322], 11);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            maxZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+
+        // Use the location data prepared by Flask.
+        const locations = JSON.parse(
+            document.getElementById("map-data").textContent
+        );
+
+        const markerPoints = [];
+
+        for (const item of locations) {
+            try {
+                // Your example locations are intended to be in Dehradun.
+                const query = item.location + ", Dehradun, Uttarakhand, India";
+
+                const response = await fetch(
+                    "https://nominatim.openstreetmap.org/search?format=json&limit=1&q=" +
+                    encodeURIComponent(query)
+                );
+
+                if (!response.ok) {
+                    console.warn("Location lookup failed:", item.location);
+                    continue;
+                }
+
+                const results = await response.json();
+
+                if (!results.length) {
+                    console.warn("Location not found:", item.location);
+                    continue;
+                }
+
+                const lat = Number(results[0].lat);
+                const lon = Number(results[0].lon);
+
+                if (!Number.isFinite(lat) || !Number.isFinite(lon)) continue;
+
+                const marker = L.marker([lat, lon]).addTo(map);
+
+                marker.bindPopup(`
+                <strong>Emergency #${item.id}</strong><br>
+                Type: ${escapeHtml(item.type)}<br>
+                Location: ${escapeHtml(item.location)}<br>
+                Status: ${escapeHtml(item.status)}
+            `);
+
+                markerPoints.push([lat, lon]);
+
+            } catch (error) {
+                console.error("Could not map:", item.location, error);
+            }
+
+            // Avoid sending geocoding requests too quickly.
+            await new Promise(resolve => setTimeout(resolve, 1100));
+        }
+
+        // Automatically zoom to the locations that were found.
+        if (markerPoints.length === 1) {
+            map.setView(markerPoints[0], 14);
+        } else if (markerPoints.length > 1) {
+            map.fitBounds(markerPoints, { padding: [35, 35], maxZoom: 14 });
+        } else {
+            map.setView([30.3165, 78.0322], 11);
+            console.warn("No emergency locations could be mapped.");
+        }
+
+        // Fix map rendering if its container was initially hidden or resized.
+        setTimeout(() => {
+            map.invalidateSize();
+        }, 300);
+
+        function escapeHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;"
+            })[char]);
+        }
+    });
+</script>
+
+{% endblock %}
