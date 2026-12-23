@@ -1,0 +1,602 @@
+{% extends "base.html" %}
+
+{% block title %}Operations Map | ReliefNet{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+<style>
+  .map-workspace {
+    padding: 24px 0 48px 0;
+    position: relative;
+    z-index: 2;
+  }
+
+  .map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .map-title h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .beacon-active {
+    width: 9px;
+    height: 9px;
+    background-color: var(--accent-main);
+    border-radius: 50%;
+    box-shadow: 0 0 10px var(--accent-main);
+  }
+
+  .map-title p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .map-legend {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .tactical-viewport-grid {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 20px;
+    height: calc(100vh - 210px);
+    min-height: 560px;
+  }
+
+  .control-sidebar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    overflow-y: auto;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .sidebar-section-title {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--text-muted);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .routing-box {
+    background: #080d18;
+    border: 1px solid var(--border-muted);
+    border-radius: 8px;
+    padding: 14px;
+  }
+
+  .form-row {
+    margin-bottom: 12px;
+  }
+
+  .form-row:last-child {
+    margin-bottom: 0;
+  }
+
+  .form-row label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .routing-select {
+    width: 100%;
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    color: var(--text-main);
+    outline: none;
+    cursor: pointer;
+  }
+
+  .routing-select:focus {
+    border-color: var(--accent-main);
+  }
+
+  .btn-calculate {
+    width: 100%;
+    background-color: var(--accent-main);
+    border: 1px solid var(--accent-main);
+    color: #082f49;
+    padding: 9px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-calculate:hover {
+    background-color: var(--accent-hover);
+  }
+
+  .node-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .node-item {
+    background: #080d18;
+    border: 1px solid var(--border-muted);
+    border-radius: 6px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .node-item:hover {
+    border-color: var(--accent-main);
+    background: var(--bg-surface-hover);
+  }
+
+  .node-info-name {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-main);
+  }
+
+  .node-info-sub {
+    font-size: 0.75rem;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .node-responder-tag {
+    font-size: 0.72rem;
+    color: #34d399;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+
+  .node-tag {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.1);
+    color: var(--accent-light);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    white-space: nowrap;
+  }
+
+  .node-tag.pending {
+    background: rgba(251, 191, 36, 0.12);
+    color: #fbbf24;
+    border-color: rgba(251, 191, 36, 0.35);
+  }
+
+  .node-tag.assigned {
+    background: rgba(16, 185, 129, 0.12);
+    color: #34d399;
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .map-frame-wrapper {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    position: relative;
+    min-width: 0;
+    min-height: 560px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+
+  #operationsMap {
+    width: 100%;
+    height: 100%;
+    min-height: 560px;
+    background-color: #06090f;
+  }
+
+  #operationsMap .leaflet-tile-pane {
+    filter: invert(100%) hue-rotate(180deg) brightness(88%) contrast(90%) saturate(75%);
+  }
+
+  .leaflet-bar {
+    border: 1px solid var(--border-color) !important;
+    border-radius: 6px !important;
+    overflow: hidden;
+  }
+
+  .leaflet-bar a {
+    background-color: var(--bg-surface) !important;
+    color: var(--text-main) !important;
+    border-bottom: 1px solid var(--border-muted) !important;
+  }
+
+  .leaflet-bar a:hover {
+    background-color: var(--bg-surface-hover) !important;
+    color: var(--accent-main) !important;
+  }
+
+  .leaflet-popup-content-wrapper {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+    border-radius: 8px !important;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .leaflet-popup-tip {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border-color) !important;
+  }
+
+  .custom-popup-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+
+  .custom-popup-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-bottom: 6px;
+  }
+
+  .custom-popup-tag {
+    display: inline-block;
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.72rem;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent-light);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  @media (max-width: 900px) {
+    .tactical-viewport-grid {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+
+    #operationsMap {
+      height: 480px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="map-workspace">
+  <div class="container">
+    
+    <div class="map-header">
+      <div class="map-title">
+        <h1>
+          <span class="beacon-active"></span>
+          Operations Map
+        </h1>
+        <p>Live emergency requests, supply depots, and field responder delivery routes.</p>
+      </div>
+
+      <div class="map-legend">
+        <span class="legend-item"><span class="legend-dot" style="background:#38bdf8;"></span> Supply Depot</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#fbbf24;"></span> Pending Emergency</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#818cf8;"></span> Assigned Emergency</span>
+        <span class="legend-item"><span class="legend-dot" style="background:#10b981;"></span> Field Responder En Route</span>
+      </div>
+    </div>
+
+    <div class="tactical-viewport-grid">
+      
+      <!-- Left Panel: Delivery Route Viewer & Live Emergencies -->
+      <aside class="control-sidebar">
+        
+        <div class="sidebar-section-title">
+          <span>Delivery Route</span>
+          <span style="color: var(--accent-light);">LIVE TRACKING</span>
+        </div>
+
+        <form class="routing-box" id="routeForm">
+          <div class="form-row">
+            <label for="routeOrigin">Supply Depot (Source)</label>
+            <select id="routeOrigin" class="routing-select">
+              {% for depot in depots %}
+                <option value="{{ depot.lat }},{{ depot.lng }}">{{ depot.name }} ({{ depot.location }})</option>
+              {% else %}
+                <option value="30.3165,78.0322">Central Relief Store (Main Relief Centre)</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-row">
+            <label for="routeDest">Emergency Request (Destination)</label>
+            <select id="routeDest" class="routing-select">
+              {% for req in emergency_requests %}
+                <option value="{{ req.lat }},{{ req.lng }}" data-id="{{ req.id }}">
+                  #{{ req.id }} &mdash; {{ req.emergency_type }} ({{ req.location }})
+                </option>
+              {% else %}
+                <option value="">No active emergency requests</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <button type="submit" class="btn-calculate">Show Delivery Route</button>
+        </form>
+
+        <div class="sidebar-section-title" style="margin-top: 6px;">
+          <span>Submitted Emergencies</span>
+          <span style="font-family: ui-monospace; font-size: 0.72rem;">{{ emergency_requests|length }} ACTIVE</span>
+        </div>
+
+        <div class="node-list">
+          {% for req in emergency_requests %}
+            {% set status_lower = (req.status or 'Pending')|lower %}
+            <div class="node-item emergency-node-item"
+                 data-id="{{ req.id }}"
+                 data-lat="{{ req.lat }}"
+                 data-lng="{{ req.lng }}">
+              <div>
+                <div class="node-info-name">#{{ req.id }} {{ req.emergency_type }}</div>
+                <div class="node-info-sub">{{ req.location }} &bull; {{ req.people_affected }} affected</div>
+                {% if status_lower == 'assigned' %}
+                  <div class="node-responder-tag">
+                    Responder: {{ req.responder_name or 'Field Unit Assigned' }} (En route)
+                  </div>
+                {% endif %}
+              </div>
+              <span class="node-tag {{ status_lower }}">{{ req.status or 'Pending' }}</span>
+            </div>
+          {% else %}
+            <div class="node-info-sub" style="padding: 12px; text-align: center; border: 1px dashed var(--border-muted); border-radius: 6px;">
+              No emergency requests submitted yet.
+            </div>
+          {% endfor %}
+        </div>
+
+        {% if depots %}
+        <div class="sidebar-section-title" style="margin-top: 6px;">
+          <span>Supply Depots</span>
+          <span style="font-family: ui-monospace; font-size: 0.72rem;">{{ depots|length }} HUBS</span>
+        </div>
+
+        <div class="node-list">
+          {% for depot in depots %}
+            <div class="node-item depot-node-item"
+                 data-id="{{ depot.id }}"
+                 data-lat="{{ depot.lat }}"
+                 data-lng="{{ depot.lng }}">
+              <div>
+                <div class="node-info-name">{{ depot.name }}</div>
+                <div class="node-info-sub">{{ depot.location }}</div>
+              </div>
+              <span class="node-tag">DEPOT</span>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </aside>
+
+      <!-- Right Panel: Interactive Operations Map -->
+      <section class="map-frame-wrapper">
+        <div id="operationsMap"></div>
+      </section>
+
+    </div>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_scripts %}
+<script id="emergency-data" type="application/json">{{ emergency_requests | default([]) | tojson }}</script>
+<script id="depot-data" type="application/json">{{ depots | default([]) | tojson }}</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+  const emergencyData = JSON.parse(document.getElementById('emergency-data').textContent || '[]');
+  const depotData = JSON.parse(document.getElementById('depot-data').textContent || '[]');
+
+  const map = L.map('operationsMap', {
+    zoomControl: true,
+    attributionControl: false
+  }).setView([30.3165, 78.0322], 12);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  function createDotIcon(colorHex, glowHex) {
+    return L.divIcon({
+      className: 'custom-leaflet-marker',
+      html: `
+        <div style="
+          width: 16px;
+          height: 16px;
+          background-color: ${colorHex};
+          border: 2px solid #06090f;
+          border-radius: 50%;
+          box-shadow: 0 0 12px ${glowHex};
+          cursor: pointer;
+        "></div>
+      `,
+      iconSize: [16, 16],
+      iconAnchor: [8, 8],
+      popupAnchor: [0, -10]
+    });
+  }
+
+  const iconDepot = createDotIcon('#38bdf8', 'rgba(56, 189, 248, 0.9)');
+  const iconPending = createDotIcon('#fbbf24', 'rgba(251, 191, 36, 0.9)');
+  const iconAssigned = createDotIcon('#818cf8', 'rgba(129, 140, 248, 0.9)');
+  const iconResponder = createDotIcon('#10b981', 'rgba(16, 185, 129, 0.95)');
+
+  const emergencyMarkers = {};
+  const depotMarkers = {};
+  const boundsPoints = [];
+
+  depotData.forEach(depot => {
+    const marker = L.marker([depot.lat, depot.lng], { icon: iconDepot }).addTo(map);
+    marker.bindPopup(`
+      <div class="custom-popup-title">${depot.name}</div>
+      <div class="custom-popup-desc">${depot.location}</div>
+      <span class="custom-popup-tag">SUPPLY DEPOT</span>
+    `);
+    depotMarkers[String(depot.id)] = marker;
+    boundsPoints.push([depot.lat, depot.lng]);
+  });
+
+  emergencyData.forEach(req => {
+    const isAssigned = (req.status || '').toLowerCase() === 'assigned';
+    const markerIcon = isAssigned ? iconAssigned : iconPending;
+
+    const marker = L.marker([req.lat, req.lng], { icon: markerIcon }).addTo(map);
+    const responderInfo = isAssigned
+      ? `<div class="custom-popup-desc" style="color:#34d399;font-weight:600;">Assigned Responder: ${req.responder_name || 'Field Responder'} (En route)</div>`
+      : '';
+
+    marker.bindPopup(`
+      <div class="custom-popup-title">#${req.id} ${req.emergency_type}</div>
+      <div class="custom-popup-desc">
+        <strong>Location:</strong> ${req.location}<br>
+        <strong>Affected:</strong> ${req.people_affected} people<br>
+        <strong>Details:</strong> ${req.description}
+      </div>
+      ${responderInfo}
+      <span class="custom-popup-tag">${(req.status || 'PENDING').toUpperCase()}</span>
+    `);
+    emergencyMarkers[String(req.id)] = marker;
+    boundsPoints.push([req.lat, req.lng]);
+
+    if (isAssigned && req.responder_lat && req.responder_lng) {
+      const respMarker = L.marker([req.responder_lat, req.responder_lng], { icon: iconResponder }).addTo(map);
+      respMarker.bindPopup(`
+        <div class="custom-popup-title">${req.responder_name || 'Field Responder'}</div>
+        <div class="custom-popup-desc">Delivering resources to Emergency #${req.id} (${req.location})</div>
+        <span class="custom-popup-tag" style="color:#34d399;border-color:#10b981;">EN ROUTE TO LOCATION</span>
+      `);
+      boundsPoints.push([req.responder_lat, req.responder_lng]);
+
+      L.polyline(
+        [[req.responder_lat, req.responder_lng], [req.lat, req.lng]],
+        {
+          color: '#10b981',
+          weight: 3,
+          opacity: 0.85,
+          dashArray: '6, 6'
+        }
+      ).addTo(map);
+    }
+  });
+
+  let manualRouteLine = null;
+
+  function drawSelectedRoute() {
+    if (manualRouteLine) {
+      map.removeLayer(manualRouteLine);
+    }
+
+    const originVal = document.getElementById('routeOrigin').value;
+    const destVal = document.getElementById('routeDest').value;
+    if (!originVal || !destVal) return;
+
+    const originCoords = originVal.split(',').map(Number);
+    const destCoords = destVal.split(',').map(Number);
+
+    manualRouteLine = L.polyline([originCoords, destCoords], {
+      color: '#38bdf8',
+      weight: 4,
+      opacity: 0.9,
+      dashArray: '8, 6',
+      lineCap: 'round'
+    }).addTo(map);
+
+    map.fitBounds(manualRouteLine.getBounds(), { padding: [60, 60] });
+  }
+
+  document.getElementById('routeForm').addEventListener('submit', function (event) {
+    event.preventDefault();
+    drawSelectedRoute();
+  });
+
+  document.querySelectorAll('.emergency-node-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      const lat = Number(item.dataset.lat);
+      const lng = Number(item.dataset.lng);
+      map.flyTo([lat, lng], 14, { duration: 1.0 });
+      if (emergencyMarkers[id]) {
+        setTimeout(() => emergencyMarkers[id].openPopup(), 1000);
+      }
+    });
+  });
+
+  document.querySelectorAll('.depot-node-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const id = item.dataset.id;
+      const lat = Number(item.dataset.lat);
+      const lng = Number(item.dataset.lng);
+      map.flyTo([lat, lng], 14, { duration: 1.0 });
+      if (depotMarkers[id]) {
+        setTimeout(() => depotMarkers[id].openPopup(), 1000);
+      }
+    });
+  });
+
+  if (boundsPoints.length > 0) {
+    map.fitBounds(boundsPoints, { padding: [50, 50], maxZoom: 14 });
+  }
+
+  setTimeout(() => map.invalidateSize(), 300);
+  window.addEventListener('resize', () => map.invalidateSize());
+</script>
+{% endblock %}
